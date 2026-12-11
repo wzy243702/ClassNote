@@ -107,9 +107,9 @@ class App:
         self.paths=[];self.info={};self.entries=[];self.active_course=None;self.manual_day=False
         self.failed_names=set();self.saved=0;self.reused=0;self.copy_failures=[]
         self.handler=QueueLog(self.events);logging.getLogger().addHandler(self.handler);logging.getLogger().setLevel(logging.INFO)
-        self.root.title('课记 · ClassNote 1.0')
+        self.root.title('课记 · ClassNote '+product.VERSION)
         icon=product.RESOURCES/'assets'/'classnote.ico'
-        if icon.exists():self.root.iconbitmap(str(icon))
+        if icon.exists():self.root.iconbitmap(default=str(icon))
         scale=max(1,self.root.winfo_fpixels('1i')/96)
         px=lambda n:round(n*scale)
         width=min(round(1040*scale),self.root.winfo_screenwidth()-80)
@@ -331,11 +331,11 @@ class App:
         self.stop.clear();self.set_busy(True)
         self.stage_var.set({'inspect':'检查文件可读取性','prepare':'核对复制、日期、时长和顺序','run':'准备本地转写','import':'从手机复制录音'}[mode])
         def work():
-            backend.ctypes.windll.kernel32.SetThreadExecutionState(0x80000001)
+            ctypes.windll.kernel32.SetThreadExecutionState(0x80000001)
             try:payload=('done',{'mode':mode,'result':action()})
             except (backend.JobCancelled,KeyboardInterrupt):payload=('stopped',{'mode':mode})
             except Exception as exc:payload=('error',{'mode':mode,'exception':exc,'traceback':traceback.format_exc()})
-            finally:backend.ctypes.windll.kernel32.SetThreadExecutionState(0x80000000)
+            finally:ctypes.windll.kernel32.SetThreadExecutionState(0x80000000)
             self.events.put(payload)
         self.worker=threading.Thread(target=work,name='classroom-worker',daemon=False);self.worker.start()
 

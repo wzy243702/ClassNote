@@ -75,9 +75,11 @@ class SettingsDialog(tk.Toplevel):
         self.build_hardware()
         self.build_storage()
         self.status = tk.StringVar(value='正在检测硬件…')
-        ttk.Label(container, textvariable=self.status, foreground='#526174', wraplength=width-80).pack(fill='x', pady=(12, 6))
+        status_label=ttk.Label(container, textvariable=self.status, foreground='#526174', wraplength=width-80)
+        # Reserve the footer before allowing the notebook to consume remaining space.
+        status_label.pack(side='bottom',fill='x',pady=(12,6),before=self.tabs)
         footer = ttk.Frame(container)
-        footer.pack(fill='x')
+        footer.pack(side='bottom',fill='x',before=status_label)
         if wizard:
             self.next_button = ttk.Button(footer, text='下一步：资料位置', command=self.next_step)
             self.next_button.pack(side='left')
@@ -184,7 +186,7 @@ class SettingsDialog(tk.Toplevel):
         ttk.Label(self.storage_tab, text='修改资料位置后重启生效。旧资料、课程列表和模型保留在原处，不会自动移动或合并。\n模型存储位置只用于打开目录的默认建议；已导入模型可保留在任意本地目录。',
                   wraplength=1000, foreground='#64748b').pack(fill='x', pady=14)
         ttk.Separator(self.storage_tab).pack(fill='x', pady=12)
-        ttk.Label(self.storage_tab, text='课记 · ClassNote 1.0\n本地 AI 课堂录音转写工具\nWindows 10/11 64 位 · 简体中文\n'+('安装版：包含 CPU 运行环境。' if product.FROZEN else '本机部署版：使用现有 Python 与 Faster-Whisper 环境。'), justify='left').pack(anchor='w')
+        ttk.Label(self.storage_tab, text='课记 · ClassNote '+product.VERSION+'\n本地 AI 课堂录音转写工具\nWindows 10/11 64 位 · 简体中文\n'+('安装版：包含 CPU 运行环境。' if product.FROZEN else '本机部署版：使用现有 Python 与 Faster-Whisper 环境。'), justify='left').pack(anchor='w')
         ttk.Button(self.storage_tab, text='检查 GitHub 更新…', command=self.check_updates).pack(anchor='w', pady=14)
         ttk.Label(self.storage_tab, text='音频处理使用 FFmpeg；许可和对应源码获取方式见第三方声明。',
                   foreground='#64748b',wraplength=1000).pack(anchor='w')
@@ -218,7 +220,7 @@ class SettingsDialog(tk.Toplevel):
         def checked(release):
             self.status.set('更新查询完成。')
             if release is None:
-                messagebox.showinfo('尚无公开版本','GitHub 仓库尚未发布正式 Release。\n不会自动下载或安装更新。',parent=self)
+                messagebox.showinfo('尚无正式版本','GitHub 当前尚无正式 Release，可能只有预发布版本。\n可通过 README 的 Releases 入口下载；不会自动下载或安装更新。',parent=self)
                 return
             text=f"当前版本：{product.VERSION}\nGitHub 最新版本：{release['tag']}\n\n{release['notes']}\n\n是否打开 GitHub Releases 下载页面？"
             if messagebox.askyesno('手动检查更新',text,parent=self):webbrowser.open(release['url'])

@@ -153,7 +153,7 @@ def shell_copy(entry,destination):
     source=P();folder=P();operation=P();buffer=c.create_string_buffer(entry['pidl'])
     try:
         check(item_from_pidl(buffer,c.byref(IID_ITEM),c.byref(source)),'连接手机录音（请保持手机解锁和 USB 连接）')
-        check(item_from_path(str(destination.parent),None,c.byref(IID_ITEM),c.byref(folder)),'打开 E 盘复制目录')
+        check(item_from_path(str(destination.parent),None,c.byref(IID_ITEM),c.byref(folder)),'打开录音副本目录')
         check(create(c.byref(CLSID_OPERATION),None,1,c.byref(IID_OPERATION),c.byref(operation)),'创建手机复制任务')
         # Silent/error UI off, collision renaming on. Destination is a new private
         # staging directory; existing recordings are never overwritten.
@@ -165,7 +165,7 @@ def shell_copy(entry,destination):
         if aborted.value:raise OSError('手机复制未完成，请保持手机解锁并重新拖入。')
         if not destination.is_file():raise OSError('复制未生成完整文件，请检查手机连接。')
         if entry.get('size') is not None and destination.stat().st_size!=entry['size']:
-            raise OSError('手机来源与 E 盘副本大小不一致，未加入转写。')
+            raise OSError('手机来源与本地副本大小不一致，未加入转写。')
     finally:release(operation);release(folder);release(source)
 
 def import_items(entries,backend,notify,stop):

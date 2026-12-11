@@ -38,8 +38,12 @@ def engine_checks(b, audio, directory, get_model):
     assert entries[0]['original_name']==first.name
     merged=b.run_job(course,day,entries,get_model)
     assert merged['complete'] and '## 录音 2' in Path(merged['output']).read_text(encoding='utf8')
+    assert '累计起点 '+b.stamp(entries[0]['duration']) in Path(merged['output']).read_text(encoding='utf8')
     assert (b.RAW/'离线打包验收_2026-12-11_01.wav').is_file()
     assert (b.RAW/'离线打包验收_2026-12-11_02.wav').is_file()
+    conflict=fixture('20261211_100000.wav')
+    collision_entries,collision_day=b.prepare([conflict],course=course)
+    raises(FileExistsError,lambda:b.run_job(course,collision_day,collision_entries,get_model))
     cancelled=fixture('20261212_090000.wav')
     entries,day=b.prepare([cancelled],course=course)
     stop=threading.Event()
@@ -62,7 +66,8 @@ def engine_checks(b, audio, directory, get_model):
     try:raises(BlockingIOError,b.acquire_session)
     finally:b.release_session(lock)
     return {'single_cpu':True,'multiple_cpu':True,'archive_names':True,'dedup':True,
-            'checkpoint_resume':True,'failure_recovery':True,'source_preserved':True,'session_lock':True}
+            'cumulative_timestamps':True,'collision_no_overwrite':True,'checkpoint_resume':True,
+            'failure_recovery':True,'source_preserved':True,'session_lock':True}
 
 
 def gui_job(app,b,audio,root):

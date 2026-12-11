@@ -14,7 +14,7 @@ Windows 10/11 **64 位 x64** · 简体中文 · CPU INT8 · 安装版无需安�
 
 ![主界面：选择课程、核对录音与日期、启动转写](docs/screenshots/main.png)
 
-以下均为 **v1.0 源码 GUI 实际运行的窗口**，使用隔离的演示课程与 Windows 本地合成中文音频。灰色遮挡区仅隐藏本机路径，不包含个人录音或课堂资料。五张 PNG 总计约 184 KiB。
+以下均为 **v1.0 源码 GUI 实际运行的窗口**，使用隔离的演示课程与 Windows 本地合成中文音频。灰色遮挡区仅隐藏本机路径，模型图裁取本地模型页面；不包含个人录音或课堂资料。五张 PNG 合计小于 200 KiB。
 
 <details>
 <summary>查看课程管理、模型导入、转写过程和完成页面</summary>
@@ -81,7 +81,7 @@ CPU 是当前经过实际验证的运行方式。GPU 兼容检测和初始化失
 
 | 模型 | 维护者发布页 | 当前验证范围 |
 |---|---|---|
-| large-v3-turbo | [mobiuslabsgmbh/faster-whisper-large-v3-turbo](https://huggingface.co/mobiuslabsgmbh/faster-whisper-large-v3-turbo) | 已有权重完成 CPU INT8 实际推理 |
+| large-v3-turbo | [dropbox-dash/faster-whisper-large-v3-turbo](https://huggingface.co/dropbox-dash/faster-whisper-large-v3-turbo) | 已有权重完成 CPU INT8 实际推理 |
 | medium | [Systran/faster-whisper-medium](https://huggingface.co/Systran/faster-whisper-medium) | 支持同格式目录检查，实际权重推理未验证 |
 | small | [Systran/faster-whisper-small](https://huggingface.co/Systran/faster-whisper-small) | 支持同格式目录检查，实际权重推理未验证 |
 
@@ -148,6 +148,8 @@ ClassNoteData/
 **中断后怎样继续？** 重新选择相同课程、录音和配置，复用已保存的成功分段。改变模型或参数会改变任务标识；缺失或失败位置会在结果中标记。
 
 **检查更新显示“尚无公开版本”？** v1.0 查询 GitHub 的正式版本接口，当前仅有预发布版本时可能出现该提示；直接打开本页的 Releases 入口即可下载现有安装包。
+
+**设置窗口底部没有保存按钮？** 在本机高 DPI 缩放下发现 v1.0 存在此问题。未发布的 1.0.1 候选已修复并加入可见性检查，公开附件仍为 v1.0；请关注更新记录，不要将候选修复误认为已进入当前安装包。
 
 **Windows 安装、卸载和升级？** 使用 x64 安装包，默认按当前用户安装。升级通常安装到原位置，卸载通过 Windows 应用列表进行。不要把个人资料或模型手动放进程序目录。独立干净 Windows 和跨版本升级仍需验收，不据本机测试作更广的保证。
 

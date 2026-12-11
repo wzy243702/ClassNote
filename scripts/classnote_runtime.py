@@ -13,11 +13,11 @@ import time
 import uuid
 import winreg
 
-VERSION = '1.0'
+VERSION = '1.0.1'
 FROZEN = bool(getattr(sys, 'frozen', False))
 ROOT = Path(sys.executable).resolve().parent if FROZEN else Path(__file__).resolve().parent.parent
 RESOURCES = Path(getattr(sys, '_MEIPASS', ROOT))
-RELEASE_REPO = 'wzy243702/ClssNote'
+RELEASE_REPO = 'wzy243702/ClassNote'
 STATE = Path(os.environ.get('CLASSNOTE_STATE_DIR') or
              (str(Path(os.environ.get('APPDATA', Path.home())) / 'ClassNote') if FROZEN else str(ROOT / 'config')))
 SETTINGS = STATE / 'classnote.json'

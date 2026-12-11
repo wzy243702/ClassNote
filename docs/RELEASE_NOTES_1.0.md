@@ -39,7 +39,7 @@ Windows 10/11 **64 位 x64**，简体中文界面，默认 CPU INT8。软件文�
 
 软件不自动下载或分发 Whisper 转写模型。请从模型维护者发布页获取完整目录：
 
-- [large-v3-turbo](https://huggingface.co/mobiuslabsgmbh/faster-whisper-large-v3-turbo)：现有权重已完成 CPU INT8 实测。
+- [large-v3-turbo](https://huggingface.co/dropbox-dash/faster-whisper-large-v3-turbo)：现有权重已完成 CPU INT8 实测。
 - [medium](https://huggingface.co/Systran/faster-whisper-medium)、[small](https://huggingface.co/Systran/faster-whisper-small)：支持同格式文件检查，实际权重推理未验证。
 
 目录至少含 `model.bin`、`config.json`、`tokenizer.json`、`preprocessor_config.json`、`vocabulary.json`，不能是网页、LFS 指针、`.pt` / `.safetensors` 或 `.en` 专用模型。导入后仍需性能测试。可在不同磁盘登记多个目录、切换当前模型；移出列表保留文件，永久删除另有确认。模型与软件升级独立。
@@ -59,6 +59,8 @@ Windows 10/11 **64 位 x64**，简体中文界面，默认 CPU INT8。软件文�
 尚未验证：独立干净 Windows、跨版本升级、NVIDIA GPU 实机推理、medium/small 真实权重、多套真实模型、长课堂准确率与耐久性、原生鼠标拖放及手机实机。GPU 自动安装未实现；1.0 不含麦克风录制。
 
 v1.0 的手动更新查询只看 GitHub 正式版本接口；当前只有预发布版本时可能提示“尚无公开版本”，可直接使用本发布页。更改资料位置需要重启，不会自动迁移旧数据。已有同名 Markdown 禁止覆盖。
+
+维护检查另发现：本机高 DPI 缩放下，v1.0 的设置内容可能挤出底部“保存设置”按钮。此问题已在未发布的 1.0.1 候选源码中修复并加入可见性回归检查，本页 v1.0 安装包尚未替换。维护候选尚待确认发布。
 
 ## 资料、隐私与许可
 

@@ -65,6 +65,24 @@ def main(argv):
         root=tk.Tk()
         app=gui.App(root)
         if args.model and args.audio:
+            from classnote_settings import SettingsDialog
+            import time
+            dialog=SettingsDialog(app)
+            deadline=time.monotonic()+20
+            while dialog.busy:
+                root.update()
+                time.sleep(.01)
+                if time.monotonic()>deadline:raise TimeoutError('Settings hardware check timed out')
+            footer={}
+            for tab,name in [(dialog.model_tab,'models'),(dialog.hardware_tab,'hardware'),(dialog.storage_tab,'storage')]:
+                dialog.tabs.select(tab)
+                root.update()
+                visible=bool(dialog.save_button.winfo_ismapped())
+                bottom=dialog.save_button.winfo_rooty()-dialog.winfo_rooty()+dialog.save_button.winfo_height()
+                assert visible and bottom<=dialog.winfo_height(),name+' settings footer is hidden'
+                footer[name]=True
+            dialog.close()
+            result['checks']['settings_footer_visible']=footer
             from integration_checks import gui_job
             result['checks']['gui_job']=gui_job(app,b,Path(args.audio),root)
         ticks=0
@@ -73,15 +91,20 @@ def main(argv):
             nonlocal ticks,wizard_seen
             ticks+=1
             for child in root.winfo_children():
-                if isinstance(child,tk.Toplevel):
+                if isinstance(child,tk.Toplevel) and child.winfo_viewable():
                     wizard_seen=True
-                    if not getattr(child,'busy',False):child.close()
+                    if not getattr(child,'busy',False):
+                        if hasattr(child,'save_button') and not child.save_button.winfo_ismapped():
+                            errors.append('Wizard footer is hidden')
+                        child.close()
             if ticks<35:root.after(100,tick)
             else:app.shutdown()
         root.after(100,tick)
         root.mainloop()
         assert not errors,errors
         result['checks']['gui']={'ticks':ticks,'first_start_wizard':wizard_seen,'shutdown':True}
+        result['checks']['loaded_libraries_after_run']=[item.path for item in psutil.Process().memory_maps()
+                                                       if item.path.lower().endswith(('.dll','.pyd'))]
         result['success']=True
     except BaseException:
         result['success']=False

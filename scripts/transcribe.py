@@ -1,6 +1,4 @@
 """Offline classroom transcription. ClassNote supplies paths; archive rules are unchanged."""
-import argparse
-import ctypes
 import contextlib
 import hashlib
 import json
@@ -9,10 +7,8 @@ import msvcrt
 import os
 import re
 import shutil
-import signal
 import threading
 from pathlib import Path
-import sys
 import time
 import traceback
 import uuid
@@ -38,13 +34,7 @@ from faster_whisper import WhisperModel
 
 FORMATS = {'.aac', '.m4a', '.mp3', '.wav', '.flac'}
 
-def save_json(path, obj):
-    temp = path.with_name(path.name + '.' + uuid.uuid4().hex + '.tmp')
-    with temp.open('x', encoding='utf-8') as out:
-        json.dump(obj, out, ensure_ascii=False, indent=2)
-        out.flush()
-        os.fsync(out.fileno())
-    os.replace(temp, path)
+save_json = product.atomic_json
 
 def stamp(seconds, srt=False):
     ms = max(0, round(seconds * 1000))
@@ -112,18 +102,6 @@ def chunks(path, seconds):
         if buffered:
             yield offset / rate, np.concatenate(pending)
 
-def paragraph_groups(segments, max_seconds):
-    group = []
-    for seg in segments:
-        if not seg['text'].strip():
-            continue
-        if group and (seg['end'] - group[0]['start'] > max_seconds or
-                      seg['start'] - group[-1]['end'] > 3):
-            yield group
-            group = []
-        group.append(seg)
-    if group:
-        yield group
 
 class JobCancelled(KeyboardInterrupt):
     """Cooperative GUI close: raised only at safe checkpoint boundaries."""
@@ -591,56 +569,6 @@ def run_job(course,day,entries,get_model,notify=None,stop_event=None):
                          *CHECK.glob(key+'.json.*.tmp'),*LOG.glob(key+'.*.tmp')):
                 if path.exists(): path.unlink()
 
-def choose_course(allow_add=True):
-    courses=json.loads(COURSES.read_text(encoding='utf-8-sig'))
-    if not courses:
-        if not allow_add: print('课程列表为空。');return None
-        name=input('课程列表为空，请输入要新增的课程名称（q返回）：').strip()
-        return None if name.lower()=='q' else add_course(name)
-    for index,course in enumerate(courses,1): print(f"{index}. {course['name']}")
-    value=input('选择课程编号（'+('n新增，' if allow_add else '')+'q返回）：').strip().lower()
-    if value=='q': return None
-    if value=='n' and allow_add: return add_course(input('课程名称：'))
-    if not value.isdigit() or not 1<=int(value)<=len(courses): raise ValueError('课程编号无效')
-    return courses[int(value)-1]
-
-def choose_files():
-    files=sorted(p for p in RAW.iterdir() if p.is_file() and p.suffix.lower() in FORMATS)
-    if not files:
-        print('请先把手机录音复制到',RAW,'，等复制完成后再开始。');return []
-    for index,path in enumerate(files,1): print(f'{index}. {path.name}')
-    value=input('选择录音编号，多个用空格或范围1-3；直接回车选择全部（q取消）：').strip()
-    if value.lower()=='q': return []
-    if not value: return files
-    numbers=[]
-    for piece in value.replace('，',' ').replace(',',' ').split():
-        if '-' in piece:
-            a,b=map(int,piece.split('-'));numbers.extend(range(a-1,b))
-        else: numbers.append(int(piece)-1)
-    if len(set(numbers))!=len(numbers) or any(n<0 or n>=len(files) for n in numbers): raise ValueError('录音编号无效或重复')
-    return [files[n] for n in numbers]
-
-def transcription_flow(passed,get_model):
-    while True:
-        course=choose_course()
-        if course is None: return
-        sources=passed if passed else choose_files()
-        passed=[]
-        if not sources: return
-        entries,day=prepare(sources,course=course)
-        print(f"\n课程：{course['name']} | 上课日期：{day} | 录音 {len(entries)} 个 | 总长 {stamp(sum(e['duration'] for e in entries))}")
-        for index,entry in enumerate(entries,1):
-            print(f"  {index}. {entry['original_name']} | {stamp(entry['duration'])} | 日期来源：{entry['date_source']}")
-        print('结果：',course_folder(course)/'课堂转写'/f"{course['name']}_{day}.md")
-        if input('确认开始？[y/N]：').strip().lower()!='y': return
-        result=run_job(course,day,entries,get_model)
-        if result.get('skipped'): print('已跳过重复任务。')
-        elif result['complete']: print('转写成功；原始副本已归档命名；临时记录已清理。')
-        else: print(f"部分转写完成；失败录音 {result.get('failed_files',0)}，失败分段 {result.get('failed_chunks',0)}；MD 内已标记缺失，检查点已保留。")
-        print('Markdown：',result['output'])
-        try: os.startfile(str(course_folder(course)/'课堂转写'))
-        except OSError as exc: print('无法自动打开文件夹：',exc)
-        if input('继续处理另一门课程？[y/N]：').strip().lower()!='y': return False
 
 CONFIG=product.runtime_config(_settings)
 
@@ -658,62 +586,3 @@ def release_session(lock):
     lock.seek(0);msvcrt.locking(lock.fileno(),msvcrt.LK_UNLCK,1);lock.close()
     try: (INDEX/'运行锁').unlink()
     except OSError: pass
-
-def main():
-    global CONFIG
-    parser=argparse.ArgumentParser(description='离线课堂转写：课程选择、同日录音合并、只输出 Markdown。')
-    parser.add_argument('files',nargs='*')
-    parser.add_argument('--config',help='可选：使用指定转写参数 JSON（本地兼容入口）')
-    args=parser.parse_args()
-    if args.config: CONFIG=json.loads(Path(args.config).read_text(encoding='utf-8-sig'))
-    if not 60<=CONFIG['chunk_seconds']<=900: raise ValueError('分段长度应为60～900秒')
-    model_path=Path(CONFIG['model_path']).resolve()
-    product.inspect_model(model_path)
-    setup();recover_rename()
-    logging.basicConfig(level=logging.INFO,format='%(asctime)s %(levelname)s %(message)s',handlers=[logging.StreamHandler(sys.stdout)])
-    if hasattr(signal,'SIGBREAK'): signal.signal(signal.SIGBREAK,signal.default_int_handler)
-    try: lock=acquire_session()
-    except BlockingIOError as exc: print(exc);return 2
-    holder=[]
-    def get_model():
-        if not holder:
-            logging.info('离线加载现有模型 %s：%s / %s / %s线程',CONFIG['model_name'],CONFIG['device'],CONFIG['compute_type'],CONFIG['cpu_threads'])
-            holder.append(WhisperModel(str(model_path),device=CONFIG['device'],compute_type=CONFIG['compute_type'],
-                cpu_threads=CONFIG['cpu_threads'],num_workers=1,local_files_only=True))
-            logging.info('实际运行：%s / %s',holder[0].model.device,holder[0].model.compute_type)
-        return holder[0]
-    try:
-        ctypes.windll.kernel32.SetThreadExecutionState(0x80000001)
-        passed=[Path(p) for p in args.files]
-        while True:
-            try:
-                if passed:
-                    active=passed;passed=[]
-                    if transcription_flow(active,get_model) is False: return 0
-                    continue
-                print('\n1. 开始课堂录音转写\n2. 新增课程\n3. 修改课程名称\n4. 从课程列表删除课程\n5. 退出')
-                choice=input('请选择：').strip()
-                if choice=='1':
-                    if transcription_flow([],get_model) is False: return 0
-                elif choice=='2': print('已新增：',add_course(input('课程名称：'))['name'])
-                elif choice=='3':
-                    course=choose_course(False)
-                    if course: print('已改名：',rename_course(course,input('新的课程名称：'))['name'])
-                elif choice=='4':
-                    course=choose_course(False)
-                    if course:
-                        delete_course(course);print('已从列表删除；硬盘课程文件夹和资料全部保留。')
-                elif choice=='5': return 0
-                else: print('请选择1～5。')
-            except (ValueError,OSError) as exc: print('未执行或已停止：',exc)
-            except KeyboardInterrupt: print('\n已中断，已完成分段可以恢复。')
-            except EOFError: return 0
-    finally:
-        ctypes.windll.kernel32.SetThreadExecutionState(0x80000000)
-        release_session(lock)
-
-if __name__=='__main__':
-    try: raise SystemExit(main())
-    except Exception:
-        logging.exception('程序启动失败');raise SystemExit(1)
-

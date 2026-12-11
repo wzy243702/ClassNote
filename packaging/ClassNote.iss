@@ -2,19 +2,25 @@
   #define AppDist "..\workplace\release-build\dist\ClassNote"
 #endif
 #ifndef AppVersion
-  #define AppVersion "1.0"
+  #error "Pass AppVersion from packaging/build.py"
+#endif
+#ifndef AppNumericVersion
+  #define AppNumericVersion AppVersion
+#endif
+#ifndef AppIdentity
+  #define AppIdentity "{{34D6E409-5EAA-4F29-B241-2F8D709B7312}"
 #endif
 #ifndef ReleaseOutput
-  #define ReleaseOutput "..\workplace\deliverables"
+  #define ReleaseOutput "..\workplace\candidates"
 #endif
 [Setup]
-AppId={{34D6E409-5EAA-4F29-B241-2F8D709B7312}
+AppId={#AppIdentity}
 AppName=课记 ClassNote
 AppVersion={#AppVersion}
 AppVerName=课记 ClassNote {#AppVersion}
 AppPublisher=ClassNote contributors
-AppPublisherURL=https://github.com/wzy243702/ClssNote
-AppSupportURL=https://github.com/wzy243702/ClssNote/issues
+AppPublisherURL=https://github.com/wzy243702/ClassNote
+AppSupportURL=https://github.com/wzy243702/ClassNote/issues
 DefaultDirName={localappdata}\Programs\ClassNote
 DefaultGroupName=课记 ClassNote
 PrivilegesRequired=lowest
@@ -34,7 +40,7 @@ WizardStyle=modern
 DisableProgramGroupPage=yes
 CloseApplications=yes
 RestartApplications=no
-VersionInfoVersion=1.0.0.0
+VersionInfoVersion={#AppNumericVersion}
 [Languages]
 Name: "chinesesimp"; MessagesFile: "ChineseSimplified.isl"
 [Tasks]

@@ -17,6 +17,7 @@
 !packaging/
 !packaging/*.py
 !packaging/*.ps1
+!packaging/version_info.txt
 !packaging/*.spec
 !packaging/*.iss
 !packaging/*.json

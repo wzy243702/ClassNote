@@ -16,8 +16,12 @@ a = Analysis([str(repo/'packaging'/'entry.py')], pathex=[str(runtime),str(repo/'
              excludes=['pytest','unittest','IPython','matplotlib','torch','tensorflow','transformers',
                        'hf_xet','pip','setuptools','wheel','av.__main__'], noarchive=False)
 a.binaries=[item for item in a.binaries if 'cudnn' not in item[0].lower() and 'cublas' not in item[0].lower()]
+# Python uses its self-contained ONNX extension, not the separately shipped C API.
+# NumPy's DLL directory is registered by its initialization code; keep one BLAS copy.
+a.binaries=[item for item in a.binaries if Path(item[0]).name.lower()!='onnxruntime.dll'
+            and not (Path(item[0]).parent==Path('.') and Path(item[0]).name.startswith('libscipy_openblas'))]
 pyz = PYZ(a.pure)
 exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name='ClassNote',
           debug=False, bootloader_ignore_signals=False, strip=False, upx=False, console=False,
-          icon=str(repo/'assets'/'classnote.ico'), version=str(repo/'packaging'/'version_info.py'))
+          icon=str(repo/'assets'/'classnote.ico'), version=os.environ['CLASSNOTE_VERSION_INFO'])
 coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name='ClassNote')
