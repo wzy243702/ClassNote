@@ -1,0 +1,233 @@
+[
+  {
+    "name": "anyio",
+    "version": "4.16.0",
+    "declared_license": "MIT",
+    "retained_files": [
+      "docs/licenses/anyio-4.16.0/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "av",
+    "version": "16.1.0",
+    "declared_license": "BSD-3-Clause",
+    "retained_files": [
+      "docs/licenses/av-16.1.0/licenses/AUTHORS.rst",
+      "docs/licenses/av-16.1.0/licenses/LICENSE.txt"
+    ]
+  },
+  {
+    "name": "click",
+    "version": "8.5.1",
+    "declared_license": "BSD-3-Clause",
+    "retained_files": [
+      "docs/licenses/click-8.5.1/licenses/LICENSE.txt"
+    ]
+  },
+  {
+    "name": "colorama",
+    "version": "0.4.6",
+    "declared_license": "未标明，需人工核对",
+    "retained_files": [
+      "docs/licenses/colorama-0.4.6/licenses/LICENSE.txt"
+    ]
+  },
+  {
+    "name": "ctranslate2",
+    "version": "4.9.2",
+    "declared_license": "MIT",
+    "retained_files": [
+      "docs/licenses/ctranslate2-4.9.2/LICENSE"
+    ]
+  },
+  {
+    "name": "faster-whisper",
+    "version": "1.2.1",
+    "declared_license": "MIT",
+    "retained_files": [
+      "docs/licenses/faster-whisper-1.2.1/LICENSE"
+    ]
+  },
+  {
+    "name": "filelock",
+    "version": "4.4.1",
+    "declared_license": "MIT",
+    "retained_files": [
+      "docs/licenses/filelock-4.4.1/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "flatbuffers",
+    "version": "25.12.19",
+    "declared_license": "Apache 2.0",
+    "retained_files": [
+      "docs/licenses/flatbuffers-25.12.19/LICENSE"
+    ]
+  },
+  {
+    "name": "fsspec",
+    "version": "2026.9.0",
+    "declared_license": "BSD-3-Clause",
+    "retained_files": [
+      "docs/licenses/fsspec-2026.9.0/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "h11",
+    "version": "0.16.0",
+    "declared_license": "MIT",
+    "retained_files": [
+      "docs/licenses/h11-0.16.0/licenses/LICENSE.txt"
+    ]
+  },
+  {
+    "name": "hf-xet",
+    "version": "1.8.2",
+    "declared_license": "Apache-2.0",
+    "retained_files": [
+      "docs/licenses/hf-xet-1.8.2/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "httpcore2",
+    "version": "2.18.1",
+    "declared_license": "BSD-3-Clause",
+    "retained_files": [
+      "docs/licenses/httpcore2-2.18.1/licenses/LICENSE.md"
+    ]
+  },
+  {
+    "name": "httpx2",
+    "version": "2.18.1",
+    "declared_license": "BSD-3-Clause",
+    "retained_files": [
+      "docs/licenses/httpx2-2.18.1/licenses/LICENSE.md"
+    ]
+  },
+  {
+    "name": "huggingface_hub",
+    "version": "2.6.0",
+    "declared_license": "Apache-2.0",
+    "retained_files": [
+      "docs/licenses/huggingface_hub-2.6.0/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "idna",
+    "version": "3.21",
+    "declared_license": "BSD-3-Clause",
+    "retained_files": [
+      "docs/licenses/idna-3.21/licenses/LICENSE.md"
+    ]
+  },
+  {
+    "name": "numpy",
+    "version": "2.5.5",
+    "declared_license": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+    "retained_files": [
+      "docs/licenses/numpy-2.5.5/LICENSE",
+      "docs/licenses/numpy-2.5.5/LICENSE.md",
+      "docs/licenses/numpy-2.5.5/LICENSE.txt",
+      "docs/licenses/numpy-2.5.5/licenses/LICENSE.txt",
+      "docs/licenses/numpy-2.5.5/licenses/numpy/_core/include/numpy/libdivide/LICENSE.txt",
+      "docs/licenses/numpy-2.5.5/licenses/numpy/_core/src/common/pythoncapi-compat/COPYING",
+      "docs/licenses/numpy-2.5.5/licenses/numpy/_core/src/highway/LICENSE",
+      "docs/licenses/numpy-2.5.5/licenses/numpy/_core/src/multiarray/dragon4_LICENSE.txt",
+      "docs/licenses/numpy-2.5.5/licenses/numpy/_core/src/npysort/x86-simd-sort/LICENSE.md",
+      "docs/licenses/numpy-2.5.5/licenses/numpy/_core/src/umath/svml/LICENSE",
+      "docs/licenses/numpy-2.5.5/licenses/numpy/fft/pocketfft/LICENSE.md",
+      "docs/licenses/numpy-2.5.5/licenses/numpy/linalg/lapack_lite/LICENSE.txt",
+      "docs/licenses/numpy-2.5.5/licenses/numpy/ma/LICENSE",
+      "docs/licenses/numpy-2.5.5/licenses/numpy/random/LICENSE.md",
+      "docs/licenses/numpy-2.5.5/licenses/numpy/random/src/distributions/LICENSE.md",
+      "docs/licenses/numpy-2.5.5/licenses/numpy/random/src/mt19937/LICENSE.md",
+      "docs/licenses/numpy-2.5.5/licenses/numpy/random/src/pcg64/LICENSE.md",
+      "docs/licenses/numpy-2.5.5/licenses/numpy/random/src/philox/LICENSE.md",
+      "docs/licenses/numpy-2.5.5/licenses/numpy/random/src/sfc64/LICENSE.md",
+      "docs/licenses/numpy-2.5.5/licenses/numpy/random/src/splitmix64/LICENSE.md"
+    ]
+  },
+  {
+    "name": "onnxruntime",
+    "version": "1.32.0",
+    "declared_license": "MIT License",
+    "retained_files": [
+      "docs/licenses/onnxruntime-1.32.0/LICENSE",
+      "docs/licenses/onnxruntime-1.32.0/ThirdPartyNotices.txt"
+    ]
+  },
+  {
+    "name": "packaging",
+    "version": "26.4",
+    "declared_license": "Apache-2.0 OR BSD-2-Clause",
+    "retained_files": [
+      "docs/licenses/packaging-26.4/licenses/LICENSE",
+      "docs/licenses/packaging-26.4/licenses/LICENSE.APACHE",
+      "docs/licenses/packaging-26.4/licenses/LICENSE.BSD"
+    ]
+  },
+  {
+    "name": "protobuf",
+    "version": "7.36.2",
+    "declared_license": "3-Clause BSD License",
+    "retained_files": [
+      "docs/licenses/protobuf-7.36.2/LICENSE"
+    ]
+  },
+  {
+    "name": "psutil",
+    "version": "7.2.2",
+    "declared_license": "BSD-3-Clause",
+    "retained_files": [
+      "docs/licenses/psutil-7.2.2/LICENSE"
+    ]
+  },
+  {
+    "name": "PyYAML",
+    "version": "6.0.4",
+    "declared_license": "MIT",
+    "retained_files": [
+      "docs/licenses/PyYAML-6.0.4/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "socksio",
+    "version": "1.0.0",
+    "declared_license": "UNKNOWN",
+    "retained_files": [
+      "docs/licenses/socksio-1.0.0/LICENSE"
+    ]
+  },
+  {
+    "name": "tokenizers",
+    "version": "0.23.3",
+    "declared_license": "未标明，需人工核对",
+    "retained_files": [
+      "docs/licenses/tokenizers-0.23.3/LICENSE"
+    ]
+  },
+  {
+    "name": "tqdm",
+    "version": "4.70.1",
+    "declared_license": "MPL-2.0 AND MIT",
+    "retained_files": [
+      "docs/licenses/tqdm-4.70.1/licenses/LICENCE"
+    ]
+  },
+  {
+    "name": "truststore",
+    "version": "0.10.5",
+    "declared_license": "MIT",
+    "retained_files": [
+      "docs/licenses/truststore-0.10.5/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "typing_extensions",
+    "version": "4.16.0",
+    "declared_license": "PSF-2.0",
+    "retained_files": [
+      "docs/licenses/typing_extensions-4.16.0/licenses/LICENSE"
+    ]
+  }
+]
