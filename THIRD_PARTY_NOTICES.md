@@ -6,7 +6,7 @@ ClassNote 自有代码和书本图标采用 MIT（LICENSE）。第三方软件�
 
 安装版使用官方未修改源码构建的 FFmpeg 8.0.4。实际 `avcodec_license()` 为 **LGPL version 2.1 or later**。采用动态 DLL；不启用 GPL、nonfree、网络或外部编码库，不含 x264/x265，保留原业务 WAV、M4A/AAC、MP3、FLAC 解码与重采样能力。
 
-对应源码与安装包在同一 [GitHub Release](https://github.com/wzy243702/ClassNote/releases/tag/v1.0) 提供，附件 `ClassNote-1.0-third-party-sources.zip` 包含官方源包、分离签名、公钥、构建参数和替换说明。源包 SHA256：`4ac09a40b68b0d5328c195b264ed92021d821bfc26dfba80c3be25c47aec2e3a`。来源：[FFmpeg 下载](https://ffmpeg.org/download.html)、[许可说明](https://ffmpeg.org/legal.html)。
+对应源码与安装包在同一 [GitHub Release](https://github.com/wzy243702/ClassNote/releases/tag/v1.0.1) 提供，附件 `ClassNote-1.0.1-third-party-sources.zip` 包含官方源包、分离签名、公钥、构建参数和替换说明。1.0.1 的 FFmpeg 与第三方组件版本未变，该附件内容与 v1.0 对应附件一致。源包 SHA256：`4ac09a40b68b0d5328c195b264ed92021d821bfc26dfba80c3be25c47aec2e3a`。来源：[FFmpeg 下载](https://ffmpeg.org/download.html)、[许可说明](https://ffmpeg.org/legal.html)。
 
 用户可修改、重建并替换 `_internal/classnote_ffmpeg/` 下 ABI 兼容的动态库；本项目不禁止为调试 LGPL 修改所需的逆向工程。没有库签名锁定。PyAV 构建副本调整了 DLL 导入名称及搜索路径，仍适用 BSD-3-Clause；修改记录见 `runtime-manifest.json`。详细步骤见 `docs/第三方构建与替换.md`。
 
