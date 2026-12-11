@@ -1,0 +1,16 @@
+{
+  "name": "aho-corasick",
+  "version": "1.1.5",
+  "license": "Unlicense OR MIT",
+  "license_file": null,
+  "repository": "https://github.com/BurntSushi/aho-corasick",
+  "authors": [
+    "Andrew Gallant <jamslam@gmail.com>"
+  ],
+  "sha256": "c982642fa9e8606056828ee9a8505737230110bb1099153c79efe865c59d12ba",
+  "notices": [
+    "COPYING",
+    "LICENSE-MIT",
+    "UNLICENSE"
+  ]
+}

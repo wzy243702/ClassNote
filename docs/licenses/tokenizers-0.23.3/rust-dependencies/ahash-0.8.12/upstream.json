@@ -1,0 +1,15 @@
+{
+  "name": "ahash",
+  "version": "0.8.12",
+  "license": "MIT OR Apache-2.0",
+  "license_file": null,
+  "repository": "https://github.com/tkaitchuck/ahash",
+  "authors": [
+    "Tom Kaitchuck <Tom.Kaitchuck@gmail.com>"
+  ],
+  "sha256": "5a15f179cd60c4584b8a8c596927aadc462e27f2ca70c04e0071964a73ba7a75",
+  "notices": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+  ]
+}

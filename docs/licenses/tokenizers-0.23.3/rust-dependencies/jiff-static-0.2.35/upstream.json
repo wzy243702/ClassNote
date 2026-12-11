@@ -1,0 +1,16 @@
+{
+  "name": "jiff-static",
+  "version": "0.2.35",
+  "license": "Unlicense OR MIT",
+  "license_file": null,
+  "repository": "https://github.com/BurntSushi/jiff",
+  "authors": [
+    "Andrew Gallant <jamslam@gmail.com>"
+  ],
+  "sha256": "3a69dcb3a21cfb32ce1cd056169337ca284af0766dd766e7878819b251a49204",
+  "notices": [
+    "COPYING",
+    "LICENSE-MIT",
+    "UNLICENSE"
+  ]
+}

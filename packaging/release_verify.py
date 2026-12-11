@@ -42,19 +42,18 @@ def main(argv):
         result['checks']['no_external_python_paths']=not any('.venv' in s or 'Python312' in s for s in sys.path)
         result['checks']['cpu_types']=sorted(ctranslate2.get_supported_compute_types('cpu'))
         result['checks']['av_versions']=av.library_versions
+        import psutil
+        result['checks']['loaded_libraries']=[item.path for item in psutil.Process().memory_maps()
+                                             if item.path.lower().endswith(('.dll','.pyd'))]
         result['checks']['hardware']=p.hardware(settings['data_root'])
         if args.model and args.audio:
             result['checks']['benchmark']=p.benchmark(b.CONFIG,args.audio,threading.Event())
-            b.setup()
-            course=b.add_course('离线打包验收')
-            entries,day=b.prepare([Path(args.audio)],ask=lambda _: '2026-12-11',course=course)
             holder=[]
             def get_model():
                 if not holder:holder.append(b.WhisperModel(b.CONFIG['model_path'],device='cpu',compute_type='int8',cpu_threads=8,local_files_only=True))
                 return holder[0]
-            run=b.run_job(course,day,entries,get_model)
-            assert run['complete'] and Path(run['output']).exists()
-            result['checks']['transcription']=run
+            from integration_checks import engine_checks
+            result['checks']['transcription']=engine_checks(b,Path(args.audio),report_path.parent/'fixtures',get_model)
             holder.clear()
         import gui
         import tkinter as tk
@@ -65,6 +64,9 @@ def main(argv):
         messagebox.showinfo=lambda *a,**k:None
         root=tk.Tk()
         app=gui.App(root)
+        if args.model and args.audio:
+            from integration_checks import gui_job
+            result['checks']['gui_job']=gui_job(app,b,Path(args.audio),root)
         ticks=0
         wizard_seen=False
         def tick():

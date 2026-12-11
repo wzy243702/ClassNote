@@ -1,0 +1,14 @@
+{
+  "name": "compact_str",
+  "version": "0.9.1",
+  "license": "MIT",
+  "license_file": null,
+  "repository": "https://github.com/ParkMyCar/compact_str",
+  "authors": [
+    "Parker Timmerman <parker@parkertimmerman.com>"
+  ],
+  "sha256": "9dfdd1c2274d9aa354115b09dc9a901d6c5576818cdf70d14cae2bdb47df00ab",
+  "notices": [
+    "LICENSE"
+  ]
+}

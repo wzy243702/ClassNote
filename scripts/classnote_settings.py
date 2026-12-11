@@ -186,6 +186,31 @@ class SettingsDialog(tk.Toplevel):
         ttk.Separator(self.storage_tab).pack(fill='x', pady=12)
         ttk.Label(self.storage_tab, text='课记 · ClassNote 1.0\n本地 AI 课堂录音转写工具\nWindows 10/11 64 位 · 简体中文\n'+('安装版：包含 CPU 运行环境。' if product.FROZEN else '本机部署版：使用现有 Python 与 Faster-Whisper 环境。'), justify='left').pack(anchor='w')
         ttk.Button(self.storage_tab, text='检查 GitHub 更新…', command=self.check_updates).pack(anchor='w', pady=14)
+        ttk.Label(self.storage_tab, text='音频处理使用 FFmpeg；许可和对应源码获取方式见第三方声明。',
+                  foreground='#64748b',wraplength=1000).pack(anchor='w')
+        ttk.Button(self.storage_tab, text='查看第三方许可', command=self.show_licenses).pack(anchor='w',pady=8)
+
+    def show_licenses(self):
+        path=product.RESOURCES/'THIRD_PARTY_NOTICES.md'
+        if not path.is_file():
+            messagebox.showerror('声明文件缺失','请从官方 Releases 重新安装完整程序。',parent=self)
+            return
+        window=tk.Toplevel(self)
+        window.title('第三方许可 · ClassNote')
+        window.geometry('760x540')
+        frame=ttk.Frame(window,padding=12)
+        frame.pack(fill='both',expand=True)
+        scroll=ttk.Scrollbar(frame)
+        scroll.pack(side='right',fill='y')
+        text=tk.Text(frame,wrap='word',font=('Microsoft YaHei UI',10),yscrollcommand=scroll.set)
+        text.pack(fill='both',expand=True)
+        scroll.configure(command=text.yview)
+        text.insert('1.0',path.read_text(encoding='utf-8'))
+        text.configure(state='disabled')
+        licenses=product.RESOURCES/'licenses' if product.FROZEN else product.ROOT/'docs/licenses'
+        ttk.Button(window,text='打开许可文件夹',command=lambda:os.startfile(str(licenses))).pack(side='left',padx=12,pady=10)
+        ttk.Button(window,text='获取对应第三方源码',command=lambda:webbrowser.open(
+            'https://github.com/'+product.RELEASE_REPO+'/releases/tag/v1.0')).pack(side='left',pady=10)
 
     def check_updates(self):
         if self.busy:return

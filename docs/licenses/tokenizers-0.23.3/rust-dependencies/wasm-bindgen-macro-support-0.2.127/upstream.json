@@ -1,0 +1,15 @@
+{
+  "name": "wasm-bindgen-macro-support",
+  "version": "0.2.127",
+  "license": "MIT OR Apache-2.0",
+  "license_file": null,
+  "repository": "https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/macro-support",
+  "authors": [
+    "The wasm-bindgen Developers"
+  ],
+  "sha256": "e11d33f857dc2fb11b8bc75aee111aa9cbeb12cd9f25efd3d4c2a3dd4e235284",
+  "notices": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+  ]
+}

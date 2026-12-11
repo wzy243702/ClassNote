@@ -1,0 +1,13 @@
+{
+  "name": "portable-atomic",
+  "version": "1.15.0",
+  "license": "Apache-2.0 OR MIT",
+  "license_file": null,
+  "repository": "https://github.com/taiki-e/portable-atomic",
+  "authors": null,
+  "sha256": "05c8b63e8d9609db387f0324918f81d68fe27748f084ef092fb35954d0539a85",
+  "notices": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+  ]
+}

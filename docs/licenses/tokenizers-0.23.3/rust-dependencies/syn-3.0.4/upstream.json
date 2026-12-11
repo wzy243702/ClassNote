@@ -1,0 +1,15 @@
+{
+  "name": "syn",
+  "version": "3.0.4",
+  "license": "MIT OR Apache-2.0",
+  "license_file": null,
+  "repository": "https://github.com/dtolnay/syn",
+  "authors": [
+    "David Tolnay <dtolnay@gmail.com>"
+  ],
+  "sha256": "e6275cddf4610d1775e6d1fe9469b2e77d0f39fd98fb7450901b821e0c53649f",
+  "notices": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+  ]
+}

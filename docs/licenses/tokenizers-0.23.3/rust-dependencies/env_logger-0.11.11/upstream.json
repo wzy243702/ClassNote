@@ -1,0 +1,13 @@
+{
+  "name": "env_logger",
+  "version": "0.11.11",
+  "license": "MIT OR Apache-2.0",
+  "license_file": null,
+  "repository": "https://github.com/rust-cli/env_logger",
+  "authors": null,
+  "sha256": "de671bd27a75a797dc9ae289ba1e77276e75e2026408aab65185384e2d5cd3f6",
+  "notices": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+  ]
+}

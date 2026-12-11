@@ -1,0 +1,16 @@
+{
+  "name": "matrixmultiply",
+  "version": "0.3.11",
+  "license": "MIT/Apache-2.0",
+  "license_file": null,
+  "repository": "https://github.com/bluss/matrixmultiply/",
+  "authors": [
+    "bluss",
+    "R. Janis Goldschmidt"
+  ],
+  "sha256": "3f607c237553f086e7043417a51df26b2eb899d3caff94e6a67592ff992fedc7",
+  "notices": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+  ]
+}

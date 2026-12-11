@@ -1,0 +1,15 @@
+{
+  "name": "version_check",
+  "version": "0.9.5",
+  "license": "MIT/Apache-2.0",
+  "license_file": null,
+  "repository": "https://github.com/SergioBenitez/version_check",
+  "authors": [
+    "Sergio Benitez <sb@sergio.bz>"
+  ],
+  "sha256": "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a",
+  "notices": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+  ]
+}

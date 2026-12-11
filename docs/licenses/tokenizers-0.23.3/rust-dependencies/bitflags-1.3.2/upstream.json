@@ -1,0 +1,15 @@
+{
+  "name": "bitflags",
+  "version": "1.3.2",
+  "license": "MIT/Apache-2.0",
+  "license_file": null,
+  "repository": "https://github.com/bitflags/bitflags",
+  "authors": [
+    "The Rust Project Developers"
+  ],
+  "sha256": "bef38d45163c2f1dde094a7dfd33ccf595c92905c8f8f4fdc18d06fb1037718a",
+  "notices": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+  ]
+}

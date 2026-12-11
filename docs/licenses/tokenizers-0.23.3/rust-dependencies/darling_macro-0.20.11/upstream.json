@@ -1,0 +1,14 @@
+{
+  "name": "darling_macro",
+  "version": "0.20.11",
+  "license": "MIT",
+  "license_file": null,
+  "repository": "https://github.com/TedDriggs/darling",
+  "authors": [
+    "Ted Driggs <ted.driggs@outlook.com>"
+  ],
+  "sha256": "fc34b93ccb385b40dc71c6fceac4b2ad23662c7eeb248cf10d529b7e055b6ead",
+  "notices": [
+    "LICENSE"
+  ]
+}

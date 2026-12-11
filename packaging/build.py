@@ -1,5 +1,7 @@
 """Build in workplace; reuse an existing runtime. Never downloads models or touches user data."""
 import argparse
+import hashlib
+import json
 import os
 from pathlib import Path
 import shutil
@@ -13,8 +15,18 @@ def main():
     parser.add_argument('--iscc',default=os.environ.get('CLASSNOTE_ISCC',''))
     parser.add_argument('--tools',default=str(ROOT/'workplace'/'build-tools'/'python'))
     parser.add_argument('--app-only',action='store_true')
+    parser.add_argument('--runtime',type=Path,default=ROOT/'workplace'/'release-runtime')
     parser.add_argument('--clean',action='store_true',help='Recreate PyInstaller analysis and cache')
     args=parser.parse_args()
+    runtime=args.runtime.resolve()
+    manifest_path=runtime/'runtime-manifest.json'
+    if not manifest_path.is_file():
+        raise SystemExit('Prepare the reviewed distribution runtime first; see docs/构建与发布.md.')
+    manifest=json.loads(manifest_path.read_text(encoding='utf8'))
+    for name,expected in manifest['files'].items():
+        path=(runtime/name).resolve()
+        if not path.is_relative_to(runtime) or hashlib.sha256(path.read_bytes()).hexdigest()!=expected:
+            raise SystemExit('Distribution runtime changed: '+name)
     out=ROOT/'workplace'/'release-build'
     analysis_dir=out/'build'
     if analysis_dir.exists():
@@ -22,7 +34,8 @@ def main():
             raise SystemExit('Refusing to delete an unexpected analysis cache path.')
         shutil.rmtree(analysis_dir)
     env=os.environ.copy()
-    env['PYTHONPATH']=args.tools+os.pathsep+env.get('PYTHONPATH','')
+    env['PYTHONPATH']=str(runtime)+os.pathsep+args.tools+os.pathsep+env.get('PYTHONPATH','')
+    env['CLASSNOTE_BUILD_RUNTIME']=str(runtime)
     env.update(PYTHONUTF8='1',PYTHONDONTWRITEBYTECODE='1')
     env['PYINSTALLER_CONFIG_DIR']=str(out/'cache')
     (out/'tmp').mkdir(parents=True,exist_ok=True)
@@ -31,6 +44,13 @@ def main():
              '--distpath',str(out/'dist'),'--workpath',str(out/'build'),str(ROOT/'packaging'/'ClassNote.spec')]
     if args.clean:command.insert(4,'--clean')
     subprocess.run(command,env=env,cwd=ROOT,check=True)
+    internal=out/'dist'/'ClassNote'/'_internal'
+    if (internal/'av.libs').exists() or any(internal.rglob('msvcp140-*.dll')):
+        raise SystemExit('Unreviewed upstream wheel libraries found in bundle.')
+    for path in (runtime/'microsoft_crt').glob('*.dll'):
+        destination=internal/path.name
+        shutil.copy2(path,destination)
+    shutil.copy2(manifest_path,internal/'runtime-manifest.json')
     if args.app_only:return
     compiler=args.iscc or shutil.which('iscc') or str(ROOT/'workplace'/'build-tools'/'InnoSetup'/'ISCC.exe')
     if not Path(compiler).is_file():raise SystemExit('Inno Setup compiler not found; specify --iscc.')

@@ -1,0 +1,13 @@
+{
+  "name": "colorchoice",
+  "version": "1.0.5",
+  "license": "MIT OR Apache-2.0",
+  "license_file": null,
+  "repository": "https://github.com/rust-cli/anstyle.git",
+  "authors": null,
+  "sha256": "1d07550c9036bf2ae0c684c4297d503f838287c83c53686d05370d0e139ae570",
+  "notices": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+  ]
+}

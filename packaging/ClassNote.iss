@@ -1,14 +1,17 @@
 #ifndef AppDist
   #define AppDist "..\workplace\release-build\dist\ClassNote"
 #endif
+#ifndef AppVersion
+  #define AppVersion "1.0"
+#endif
 #ifndef ReleaseOutput
   #define ReleaseOutput "..\workplace\deliverables"
 #endif
 [Setup]
 AppId={{34D6E409-5EAA-4F29-B241-2F8D709B7312}
 AppName=课记 ClassNote
-AppVersion=1.0
-AppVerName=课记 ClassNote 1.0
+AppVersion={#AppVersion}
+AppVerName=课记 ClassNote {#AppVersion}
 AppPublisher=ClassNote contributors
 AppPublisherURL=https://github.com/wzy243702/ClssNote
 AppSupportURL=https://github.com/wzy243702/ClssNote/issues
@@ -18,10 +21,10 @@ PrivilegesRequired=lowest
 ArchitecturesAllowed=x64os
 ArchitecturesInstallIn64BitMode=x64os
 MinVersion=10.0.10240
-LicenseFile=..\LICENSE
+LicenseFile=..\docs\安装许可.md
 InfoAfterFile=..\docs\安装提示.md
 OutputDir={#ReleaseOutput}
-OutputBaseFilename=ClassNote-1.0-windows-x64-setup
+OutputBaseFilename=ClassNote-{#AppVersion}-windows-x64-setup
 SetupIconFile=..\assets\classnote.ico
 UninstallDisplayIcon={app}\ClassNote.exe
 UninstallDisplayName=课记 ClassNote

@@ -1,40 +1,46 @@
 # 第三方软件与模型声明
 
-ClassNote 自有 Python 代码与书本图标采用 MIT（见 LICENSE）。该许可不覆盖第三方软件、编解码库、微软运行库或模型权重。不得将整个安装包宣称为仅受 MIT 许可约束。
+ClassNote 自有代码和书本图标采用 MIT（LICENSE）。第三方软件、运行库及模型适用各自许可，不能把整个安装包视为仅受 MIT 约束。完整原文、版权和免责声明见安装版 `_internal/licenses/`，源码仓库对应 `docs/licenses/`。
 
-## 当前分发状态
+## FFmpeg 与重新链接
 
-**源码可按本项目 MIT 许可分发；本轮生成的二进制安装包仅供本机验收，尚未获准公开分发。**
+安装版使用官方未修改源码构建的 FFmpeg 8.0.4。实际 `avcodec_license()` 为 **LGPL version 2.1 or later**。采用动态 DLL；不启用 GPL、nonfree、网络或外部编码库，不含 x264/x265，保留原业务 WAV、M4A/AAC、MP3、FLAC 解码与重采样能力。
 
-现有 PyAV 16.1.0 Windows 环境捆绑了 FFmpeg 动态库及 x264、x265 等编码组件。实际 DLL 的 `avcodec_license()` 返回 LGPL version 3 or later，但构建参数同时出现 `--enable-libx264` / `--enable-libx265`。这些标签不足以证明下游具备商业例外或完整 GPL 分发材料。不能以 PyAV 源码的 BSD 许可证替代其二进制依赖的分发审查。
+对应源码与安装包在同一 [GitHub Release](https://github.com/wzy243702/ClssNote/releases/tag/v1.0) 提供，附件 `ClassNote-1.0-third-party-sources.zip` 包含官方源包、分离签名、公钥、构建参数和替换说明。源包 SHA256：`4ac09a40b68b0d5328c195b264ed92021d821bfc26dfba80c3be25c47aec2e3a`。来源：[FFmpeg 下载](https://ffmpeg.org/download.html)、[许可说明](https://ffmpeg.org/legal.html)。
 
-公开上传安装包前，必须取得适用的完整分发条款及精确对应源码/构建材料，或在独立打包环境中替换成许可证和对应源码均核对完成的兼容音频运行库，并重新做所有音频与推理验收。不得改变已部署用户的音频库来规避这一检查。
+用户可修改、重建并替换 `_internal/classnote_ffmpeg/` 下 ABI 兼容的动态库；本项目不禁止为调试 LGPL 修改所需的逆向工程。没有库签名锁定。PyAV 构建副本调整了 DLL 导入名称及搜索路径，仍适用 BSD-3-Clause；修改记录见 `runtime-manifest.json`。详细步骤见 `docs/第三方构建与替换.md`。
 
-来源：[PyAV 上游分发讨论](https://github.com/PyAV-Org/PyAV/issues/2270)、[PyAV FFmpeg 构建项目](https://github.com/PyAV-Org/pyav-ffmpeg)、[FFmpeg 许可](https://ffmpeg.org/legal.html)。
+开发电脑原有虚拟环境保持原样。其 PyAV wheel 中带 x264/x265 的 FFmpeg DLL 不进入安装包。
 
-## Python 依赖
+## 组件与许可
 
-完整版本与原许可证文件索引见 `packaging/dependency-licenses.json`、`docs/licenses/`。已从实际安装的分发包保留许可证原文、版权和第三方声明；缺失的源码许可证从对应官方标签补全。此索引是审查记录，不代表每种二进制组件已获分发许可。
-
-| 组件 | 版本 | 源码声明与注意事项 |
+| 组件 | 版本 | 处理 |
 |---|---|---|
-| Python | 3.12.10 | PSF 与其随附第三方许可，见保留的 LICENSE.txt |
-| Tcl/Tk | 8.6.15 | Tcl/Tk 许可；须保留版权和许可原文 |
-| Faster-Whisper | 1.2.1 | MIT；随包 Silero VAD 权重保留上游声明 |
-| CTranslate2 | 4.9.2 | MIT；OpenMP/CPU 运行库另行保留其许可，不能据 MIT 推断 NVIDIA 库许可 |
-| PyAV | 16.1.0 | PyAV 源码 BSD-3-Clause；其 FFmpeg、x264、x265 和其他 DLL 分别受原许可约束，当前二进制分发审查未完成 |
-| NumPy | 2.5.5 | BSD-3-Clause 等；保留打包分发包的完整 LICENSE 文件 |
-| ONNX Runtime | 1.32.0 | MIT 及其 ThirdPartyNotices.txt |
+| Python / Tcl/Tk | 3.12.10 / 8.6.15 | 保留 PSF、Tcl/Tk 及随附第三方条款 |
+| Faster-Whisper / Silero VAD | 1.2.1 / 随附分段资源 | MIT，保留版权；VAD 是必要运行资源 |
+| CTranslate2 | 4.9.2 | MIT；推理扩展保持未修改，原生依赖另行保留条款 |
+| Intel OpenMP / oneMKL | 2025.3 | Intel Simplified Software License October 2022；保留 OpenMP、oneMKL 及所引用 oneTBB 的完整第三方声明 |
+| oneDNN | 3.1.1 | Apache-2.0 及 THIRD-PARTY-PROGRAMS |
+| CT2 内嵌代码 | v4.9.2 子模块版本 | cpu_features、ruy、spdlog/fmt、线程池、SIMD、CUTLASS/CCCL 等保留原版权及 MIT/BSD/Apache 条款 |
+| PyAV / FFmpeg | 16.1.0 / 8.0.4 | BSD-3-Clause / LGPL-2.1-or-later；动态链接，提供对应源码 |
+| MinGW-w64 / GCC 运行支持 | w64devkit 2.12.0 / GCC 16.2.0 | MinGW-w64 声明、GPL-3.0 及 GCC Runtime Library Exception 3.1；使用未修改的 GCC 完成符合例外的编译 |
+| NumPy / OpenBLAS 等 | 2.5.5 随附版本 | 保留 wheel 的完整 LICENSE；构建副本仅调整 Microsoft CRT 导入名称 |
+| ONNX Runtime | 1.32.0 | MIT 与完整 ThirdPartyNotices.txt |
+| tokenizers | 0.23.3 | Apache-2.0；按官方 Python sdist 锁文件核验 151 个 crate 的 SHA256 并保留声明，清单包含可选及其他平台依赖 |
+| Microsoft VC++ CRT | 14.44.35211.0 x64 | 官方直接获取并核验签名，原名称、内容不修改；适用 Microsoft 原许可及 Community 2022 Distributable Code 条款 |
 | psutil | 7.2.2 | BSD-3-Clause |
-| tokenizers | 0.23.3 | Apache-2.0 |
-| 其他 Python 依赖 | 见版本索引 | Hugging Face Hub、HTTP 库、protobuf、flatbuffers、PyYAML、tqdm 等保留原声明 |
+| 其他 Python 包 | 见 packaging/dependency-licenses.json | 保留原许可；依赖中存在 HTTP/Hub 库不表示自动联网或上传资料 |
 
-PyInstaller 是构建工具，使用 GPL-2.0-or-later 与 bootloader 分发例外；Inno Setup 是安装程序生成工具，按其原许可使用。二者均不是 ClassNote 自有代码的 MIT 许可来源。构建工具许可原文和微软 VC Runtime、Intel OpenMP、NVIDIA DLL 的精确分发范围须在最终二进制清单审查时单独核对。
+Intel OpenMP DLL 与官方 `intelopenmp.redist.win 2025.3.0.640` 的 x64 DLL 内容一致。Intel 专有组件未修改、不改为 MIT，保留其反编译/修改限制；其第三方开源部分继续按对应开源许可处理。
 
-## 模型
+Microsoft 运行库从官方 VC++ 2015–2022 Redistributable 提取。NumPy 构建副本引用标准 `msvcp140.dll`，不再分发 wheel 内哈希命名的 Microsoft DLL。发布者须持有有效的适用 Visual Studio 授权并遵守分发条件；安装许可要求下游遵守适用于 Microsoft 组件的保护条款。这些条件不重新限制 ClassNote MIT 源码或 LGPL 组件。
 
-安装包与源码仓库不包含 Whisper 转写模型权重。安装包包含 Faster-Whisper 随附的 Silero VAD 分段资源，保留其 MIT 声明。用户自行从转写模型来源下载，并遵守相应模型卡及许可证。本机仅对已有的 `mobiuslabsgmbh/faster-whisper-large-v3-turbo` 做过实际推理测试；medium、small 的来源链接仅用于格式兼容导入，不代表本机已验证其推理或重授权其权重。
+CPU 包不分发 CUDA、cuBLAS、cuDNN DLL，不安装驱动。CT2 原扩展保留可选 CUDA 支持及相应开源头文件声明；已有 GPU 环境由用户自行配置、验证，GPU 实机验收未通过。
 
-## 修改与重新链接
+## 构建工具与模型
 
-本项目不附加限制用户调试或替换 LGPL 组件的条款。构建采用目录模式，库保存在程序的 `_internal` 中，不把 FFmpeg 静态链接到 ClassNote 自有代码。即使允许替换动态库，也不免除随包保留许可、提供适用对应源码等其他分发义务。
+PyInstaller 6.22.3 bootloader 使用 GPL 与特殊分发例外，保留 COPYING。Inno Setup 6.7.4 按原许可生成安装程序，保留 LICENSE。编译器、虚拟机、操作系统镜像不进入软件。
+
+安装包、Git 仓库、公开第三方源码附件不包含 Whisper 转写模型权重、用户录音或课堂文本。用户自行获取并遵守模型卡与许可。已有 large-v3-turbo 完成实际 CPU 验证；medium/small 仅支持格式导入，真实推理未验证。
+
+本说明记录实际构建处理，不额外授权第三方商标、专利或模型。各组件原条款优先适用。

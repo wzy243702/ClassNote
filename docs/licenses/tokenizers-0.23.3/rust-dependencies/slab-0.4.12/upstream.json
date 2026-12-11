@@ -1,0 +1,14 @@
+{
+  "name": "slab",
+  "version": "0.4.12",
+  "license": "MIT",
+  "license_file": null,
+  "repository": "https://github.com/tokio-rs/slab",
+  "authors": [
+    "Carl Lerche <me@carllerche.com>"
+  ],
+  "sha256": "0c790de23124f9ab44544d7ac05d60440adc586479ce501c1d6d7da3cd8c9cf5",
+  "notices": [
+    "LICENSE"
+  ]
+}

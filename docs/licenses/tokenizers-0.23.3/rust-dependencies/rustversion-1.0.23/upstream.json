@@ -1,0 +1,15 @@
+{
+  "name": "rustversion",
+  "version": "1.0.23",
+  "license": "MIT OR Apache-2.0",
+  "license_file": null,
+  "repository": "https://github.com/dtolnay/rustversion",
+  "authors": [
+    "David Tolnay <dtolnay@gmail.com>"
+  ],
+  "sha256": "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f",
+  "notices": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+  ]
+}

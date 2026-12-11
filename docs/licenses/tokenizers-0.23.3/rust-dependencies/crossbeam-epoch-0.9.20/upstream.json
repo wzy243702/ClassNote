@@ -1,0 +1,13 @@
+{
+  "name": "crossbeam-epoch",
+  "version": "0.9.20",
+  "license": "MIT OR Apache-2.0",
+  "license_file": null,
+  "repository": "https://github.com/crossbeam-rs/crossbeam",
+  "authors": null,
+  "sha256": "2d6914041f254d6e9176c01941b21115dcfb7089e55135a35411081bd106ef3f",
+  "notices": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "pkg-config",
+  "version": "0.3.34",
+  "license": "MIT OR Apache-2.0",
+  "license_file": null,
+  "repository": "https://github.com/rust-lang/pkg-config-rs",
+  "authors": [
+    "Alex Crichton <alex@alexcrichton.com>"
+  ],
+  "sha256": "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548",
+  "notices": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "once_cell",
+  "version": "1.21.4",
+  "license": "MIT OR Apache-2.0",
+  "license_file": null,
+  "repository": "https://github.com/matklad/once_cell",
+  "authors": [
+    "Aleksey Kladov <aleksey.kladov@gmail.com>"
+  ],
+  "sha256": "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50",
+  "notices": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+  ]
+}

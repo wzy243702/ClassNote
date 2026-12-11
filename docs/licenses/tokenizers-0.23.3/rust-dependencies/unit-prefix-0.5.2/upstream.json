@@ -1,0 +1,15 @@
+{
+  "name": "unit-prefix",
+  "version": "0.5.2",
+  "license": "MIT",
+  "license_file": null,
+  "repository": "https://codeberg.org/commons-rs/unit-prefix",
+  "authors": [
+    "Fabio Valentini <decathorpe@gmail.com>",
+    "Benjamin Sago <ogham@bsago.me>"
+  ],
+  "sha256": "81e544489bf3d8ef66c953931f56617f423cd4b5494be343d9b9d3dda037b9a3",
+  "notices": [
+    "LICENSE"
+  ]
+}

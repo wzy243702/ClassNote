@@ -1,0 +1,10 @@
+{
+  "name": "r-efi",
+  "version": "6.0.0",
+  "license": "MIT OR Apache-2.0 OR LGPL-2.1-or-later",
+  "license_file": null,
+  "repository": "https://github.com/r-efi/r-efi",
+  "authors": null,
+  "sha256": "f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf",
+  "notices": []
+}

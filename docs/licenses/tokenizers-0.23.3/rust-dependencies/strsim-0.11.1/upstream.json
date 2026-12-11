@@ -1,0 +1,15 @@
+{
+  "name": "strsim",
+  "version": "0.11.1",
+  "license": "MIT",
+  "license_file": null,
+  "repository": "https://github.com/rapidfuzz/strsim-rs",
+  "authors": [
+    "Danny Guo <danny@dannyguo.com>",
+    "maxbachmann <oss@maxbachmann.de>"
+  ],
+  "sha256": "7da8b5736845d9f2fcb837ea5d9e2628564b3b043a70948a3f0b778838c5fb4f",
+  "notices": [
+    "LICENSE"
+  ]
+}

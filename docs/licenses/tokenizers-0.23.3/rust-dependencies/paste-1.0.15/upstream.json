@@ -1,0 +1,15 @@
+{
+  "name": "paste",
+  "version": "1.0.15",
+  "license": "MIT OR Apache-2.0",
+  "license_file": null,
+  "repository": "https://github.com/dtolnay/paste",
+  "authors": [
+    "David Tolnay <dtolnay@gmail.com>"
+  ],
+  "sha256": "57c0d7b74b563b49d38dae00a0c37d4d6de9b432382b2892f0574ddcae73fd0a",
+  "notices": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+  ]
+}

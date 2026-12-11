@@ -1,0 +1,14 @@
+{
+  "name": "spm_precompiled",
+  "version": "0.1.4",
+  "license": "Apache-2.0",
+  "license_file": null,
+  "repository": "https://github.com/huggingface/spm_precompiled",
+  "authors": [
+    "Nicolas Patry <patry.nicolas@protonmail.com>"
+  ],
+  "sha256": "5851699c4033c63636f7ea4cf7b7c1f1bf06d0cc03cfb42e711de5a5c46cf326",
+  "notices": [
+    "LICENSE"
+  ]
+}

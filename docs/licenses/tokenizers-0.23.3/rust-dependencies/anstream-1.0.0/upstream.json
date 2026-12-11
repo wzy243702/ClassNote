@@ -1,0 +1,13 @@
+{
+  "name": "anstream",
+  "version": "1.0.0",
+  "license": "MIT OR Apache-2.0",
+  "license_file": null,
+  "repository": "https://github.com/rust-cli/anstyle.git",
+  "authors": null,
+  "sha256": "824a212faf96e9acacdbd09febd34438f8f711fb84e09a8916013cd7815ca28d",
+  "notices": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "wasm-bindgen",
+  "version": "0.2.127",
+  "license": "MIT OR Apache-2.0",
+  "license_file": null,
+  "repository": "https://github.com/wasm-bindgen/wasm-bindgen",
+  "authors": [
+    "The wasm-bindgen Developers"
+  ],
+  "sha256": "1b70935747edd64d89de3efa29d73789b806c15798f8e7dca4d8ac356b50ce70",
+  "notices": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+  ]
+}

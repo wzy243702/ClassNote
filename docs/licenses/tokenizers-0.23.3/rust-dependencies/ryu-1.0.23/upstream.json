@@ -1,0 +1,15 @@
+{
+  "name": "ryu",
+  "version": "1.0.23",
+  "license": "Apache-2.0 OR BSL-1.0",
+  "license_file": null,
+  "repository": "https://github.com/dtolnay/ryu",
+  "authors": [
+    "David Tolnay <dtolnay@gmail.com>"
+  ],
+  "sha256": "9774ba4a74de5f7b1c1451ed6cd5285a32eddb5cccb8cc655a4e50009e06477f",
+  "notices": [
+    "LICENSE-APACHE",
+    "LICENSE-BOOST"
+  ]
+}

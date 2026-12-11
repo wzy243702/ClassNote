@@ -1,0 +1,12 @@
+{
+  "name": "console",
+  "version": "0.16.4",
+  "license": "MIT",
+  "license_file": null,
+  "repository": "https://github.com/console-rs/console",
+  "authors": null,
+  "sha256": "4fe5f465a4f6fee88fad41b85d990f84c835335e85b5d9e6e63e0d06d28cba7c",
+  "notices": [
+    "LICENSE"
+  ]
+}

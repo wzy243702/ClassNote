@@ -1,0 +1,14 @@
+{
+  "name": "castaway",
+  "version": "0.2.4",
+  "license": "MIT",
+  "license_file": null,
+  "repository": "https://github.com/sagebind/castaway",
+  "authors": [
+    "Stephen M. Coakley <me@stephencoakley.com>"
+  ],
+  "sha256": "dec551ab6e7578819132c713a93c022a05d60159dc86e7a7050223577484c55a",
+  "notices": [
+    "LICENSE"
+  ]
+}

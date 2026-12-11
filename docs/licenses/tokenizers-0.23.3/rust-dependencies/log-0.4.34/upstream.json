@@ -1,0 +1,15 @@
+{
+  "name": "log",
+  "version": "0.4.34",
+  "license": "MIT OR Apache-2.0",
+  "license_file": null,
+  "repository": "https://github.com/rust-lang/log",
+  "authors": [
+    "The Rust Project Developers"
+  ],
+  "sha256": "f9f8bd3e56ce4dfc153cf470fffbfa98c7620958b312ca5c3a4b8d5181fd13c6",
+  "notices": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+  ]
+}

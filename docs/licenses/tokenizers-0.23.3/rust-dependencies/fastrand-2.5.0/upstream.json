@@ -1,0 +1,15 @@
+{
+  "name": "fastrand",
+  "version": "2.5.0",
+  "license": "Apache-2.0 OR MIT",
+  "license_file": null,
+  "repository": "https://github.com/smol-rs/fastrand",
+  "authors": [
+    "Stjepan Glavina <stjepang@gmail.com>"
+  ],
+  "sha256": "da7c62ceae207dd37ea5b845da6a0696c799f85e97da1ab5b7910be3c1c80223",
+  "notices": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+  ]
+}

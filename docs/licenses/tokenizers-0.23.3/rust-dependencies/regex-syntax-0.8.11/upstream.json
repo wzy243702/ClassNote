@@ -1,0 +1,17 @@
+{
+  "name": "regex-syntax",
+  "version": "0.8.11",
+  "license": "MIT OR Apache-2.0",
+  "license_file": null,
+  "repository": "https://github.com/rust-lang/regex",
+  "authors": [
+    "The Rust Project Developers",
+    "Andrew Gallant <jamslam@gmail.com>"
+  ],
+  "sha256": "d6f6ff9a378485b298a5286656da665ba74413d36db0979633275d2e708145d4",
+  "notices": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT",
+    "src/unicode_tables/LICENSE-UNICODE"
+  ]
+}

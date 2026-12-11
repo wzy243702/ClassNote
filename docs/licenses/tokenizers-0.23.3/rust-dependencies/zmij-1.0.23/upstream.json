@@ -1,0 +1,14 @@
+{
+  "name": "zmij",
+  "version": "1.0.23",
+  "license": "MIT",
+  "license_file": null,
+  "repository": "https://github.com/dtolnay/zmij",
+  "authors": [
+    "David Tolnay <dtolnay@gmail.com>"
+  ],
+  "sha256": "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b",
+  "notices": [
+    "LICENSE-MIT"
+  ]
+}

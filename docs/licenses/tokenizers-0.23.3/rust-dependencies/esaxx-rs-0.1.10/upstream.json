@@ -1,0 +1,14 @@
+{
+  "name": "esaxx-rs",
+  "version": "0.1.10",
+  "license": "Apache-2.0",
+  "license_file": null,
+  "repository": "https://github.com/Narsil/esaxx-rs",
+  "authors": [
+    "Nicolas Patry <patry.nicolas@protonmail.com>"
+  ],
+  "sha256": "d817e038c30374a4bcb22f94d0a8a0e216958d4c3dcde369b1439fec4bdda6e6",
+  "notices": [
+    "LICENSE"
+  ]
+}

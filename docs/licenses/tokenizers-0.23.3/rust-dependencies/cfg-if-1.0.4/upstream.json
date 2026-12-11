@@ -1,0 +1,15 @@
+{
+  "name": "cfg-if",
+  "version": "1.0.4",
+  "license": "MIT OR Apache-2.0",
+  "license_file": null,
+  "repository": "https://github.com/rust-lang/cfg-if",
+  "authors": [
+    "Alex Crichton <alex@alexcrichton.com>"
+  ],
+  "sha256": "9330f8b2ff13f34540b44e946ef35111825727b38d33286ef986142615121801",
+  "notices": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+  ]
+}

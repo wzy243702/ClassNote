@@ -1,0 +1,16 @@
+{
+  "name": "unicode-normalization-alignments",
+  "version": "0.1.12",
+  "license": "MIT/Apache-2.0",
+  "license_file": null,
+  "repository": "https://github.com/n1t0/unicode-normalization",
+  "authors": [
+    "Anthony MOI <m.anthony.moi@gmail.com>"
+  ],
+  "sha256": "43f613e4fa046e69818dd287fdc4bc78175ff20331479dab6e1b0f98d57062de",
+  "notices": [
+    "COPYRIGHT",
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+  ]
+}

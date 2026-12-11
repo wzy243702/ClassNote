@@ -1,0 +1,16 @@
+{
+  "name": "mio",
+  "version": "1.2.3",
+  "license": "MIT",
+  "license_file": null,
+  "repository": "https://github.com/tokio-rs/mio",
+  "authors": [
+    "Carl Lerche <me@carllerche.com>",
+    "Thomas de Zeeuw <thomasdezeeuw@gmail.com>",
+    "Tokio Contributors <team@tokio.rs>"
+  ],
+  "sha256": "4b18443e9c262bfe8fa82f51666e2642c53393f7e5c27b3e1aeab922cff5b9d8",
+  "notices": [
+    "LICENSE"
+  ]
+}

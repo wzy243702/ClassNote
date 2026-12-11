@@ -15,6 +15,7 @@
 !assets/classnote.ico
 !packaging/
 !packaging/*.py
+!packaging/*.ps1
 !packaging/*.spec
 !packaging/*.iss
 !packaging/*.json

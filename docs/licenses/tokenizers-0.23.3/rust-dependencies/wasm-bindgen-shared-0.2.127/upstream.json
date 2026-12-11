@@ -1,0 +1,15 @@
+{
+  "name": "wasm-bindgen-shared",
+  "version": "0.2.127",
+  "license": "MIT OR Apache-2.0",
+  "license_file": null,
+  "repository": "https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/shared",
+  "authors": [
+    "The wasm-bindgen Developers"
+  ],
+  "sha256": "7ef64dbcc55df09c7e5a46182d181c2cfa3e925f3da937ea764728b4bbb9dcbf",
+  "notices": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+  ]
+}

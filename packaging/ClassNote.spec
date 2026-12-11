@@ -1,13 +1,16 @@
 from pathlib import Path
+import os
 from PyInstaller.utils.hooks import collect_data_files, collect_dynamic_libs
 
 repo = Path(SPECPATH).parent
+runtime = Path(os.environ['CLASSNOTE_BUILD_RUNTIME'])
 data = [(str(repo/'assets'), 'assets'), (str(repo/'LICENSE'), '.'),
         (str(repo/'THIRD_PARTY_NOTICES.md'), '.'), (str(repo/'docs'/'licenses'), 'licenses')]
 data += collect_data_files('faster_whisper')
 libs = [item for item in collect_dynamic_libs('ctranslate2') if 'cudnn' not in Path(item[0]).name.lower()]
+libs += [(str(path), 'classnote_ffmpeg') for path in (runtime/'classnote_ffmpeg').glob('*.dll')]
 
-a = Analysis([str(repo/'packaging'/'entry.py')], pathex=[str(repo/'scripts')],
+a = Analysis([str(repo/'packaging'/'entry.py')], pathex=[str(runtime),str(repo/'scripts')],
              binaries=libs, datas=data, hiddenimports=['classnote_settings','psutil','tokenizers','onnxruntime'],
              hookspath=[], hooksconfig={}, runtime_hooks=[],
              excludes=['pytest','unittest','IPython','matplotlib','torch','tensorflow','transformers',

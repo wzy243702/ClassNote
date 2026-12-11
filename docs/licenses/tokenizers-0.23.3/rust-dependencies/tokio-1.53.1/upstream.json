@@ -1,0 +1,14 @@
+{
+  "name": "tokio",
+  "version": "1.53.1",
+  "license": "MIT",
+  "license_file": null,
+  "repository": "https://github.com/tokio-rs/tokio",
+  "authors": [
+    "Tokio Contributors <team@tokio.rs>"
+  ],
+  "sha256": "202caea871b69668250d242070849eb495be178ed697a3e98aebce5bc81a0bed",
+  "notices": [
+    "LICENSE"
+  ]
+}

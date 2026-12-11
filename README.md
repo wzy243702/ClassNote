@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-1.0 本机产品化与 CPU 实际推理已完成。安装包构建及分发审查进行中，**目前没有通过完整发布验收的公开安装包**。请勿把源码下载 ZIP 当作安装版。当前生成的安装程序在第三方音频二进制许可核对完成前仅供开发电脑验收。
+1.0 CPU 安装版已完成构建，作为预发布版本提供。请从 [GitHub Releases](https://github.com/wzy243702/ClssNote/releases/tag/v1.0) 下载安装程序，不要把源码 ZIP 当作安装版。第三方音频库已替换为附带对应源码的 LGPL 2.1+ 构建，并保留完整第三方许可。
 
 真实长课堂、NVIDIA GPU、medium/small 权重、独立干净 Windows 环境仍须验证。详见 [验收状态](docs/验收状态.md) 和 [第三方声明](THIRD_PARTY_NOTICES.md)。
 
@@ -26,7 +26,7 @@ Windows 10/11 x64。CPU INT8 是通用运行方式。内存和磁盘需求取决
 
 ## 下载与安装
 
-未来经过验收的安装程序将放在 [GitHub Releases](https://github.com/wzy243702/ClssNote/releases)，文件名为 `ClassNote-1.0-windows-x64-setup.exe`。安装版包含 Python 与必要 CPU 依赖，普通用户无需自行安装 Python。当前尚未发布正式安装包。
+在 [GitHub Releases](https://github.com/wzy243702/ClssNote/releases/tag/v1.0) 下载 `ClassNote-1.0-windows-x64-setup.exe`，约 52.3 MiB。包含 Python 与必要 CPU 依赖，普通用户无需自行安装 Python。当前按预发布版本提供，独立干净 Windows 验证尚未完成。
 
 安装后从桌面或开始菜单打开课记，选择资料位置，导入模型，检测硬件并用短音频测试。卸载只移除程序文件，不主动删除外部资料、模型或用户配置。升级使用同一安装位置，不覆盖用户配置。
 
@@ -96,4 +96,4 @@ ClassNoteData/
 
 ClassNote 自有代码和图标采用 [MIT](LICENSE)。第三方依赖及模型保留各自许可；见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
-1.0：完成原有系统品牌化、中文设置、手动模型管理、硬件检测和本地测试，保留原命名、归档、去重和断点逻辑。公开安装版须等待剩余验收与第三方二进制分发审查。
+1.0：品牌化、中文设置、本地模型管理、硬件检测与本地测试，保留原命名、归档、去重和断点逻辑。CPU 预发布安装版使用可替换的 LGPL 2.1+ 音频库；未验证项目见验收状态。

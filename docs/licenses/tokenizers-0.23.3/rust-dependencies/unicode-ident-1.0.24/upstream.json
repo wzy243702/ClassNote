@@ -1,0 +1,16 @@
+{
+  "name": "unicode-ident",
+  "version": "1.0.24",
+  "license": "(MIT OR Apache-2.0) AND Unicode-3.0",
+  "license_file": null,
+  "repository": "https://github.com/dtolnay/unicode-ident",
+  "authors": [
+    "David Tolnay <dtolnay@gmail.com>"
+  ],
+  "sha256": "e6e4313cd5fcd3dad5cafa179702e2b244f760991f45397d14d4ebf38247da75",
+  "notices": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT",
+    "LICENSE-UNICODE"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "pyo3",
+  "version": "0.29.2",
+  "license": "MIT OR Apache-2.0",
+  "license_file": null,
+  "repository": "https://github.com/pyo3/pyo3",
+  "authors": [
+    "PyO3 Project and Contributors <https://github.com/PyO3>"
+  ],
+  "sha256": "4688ddedf473e32662b9b067670129a8afb8c18e351482c70d62ba4a88171e8b",
+  "notices": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT",
+    "pyo3-runtime/LICENSE-APACHE",
+    "pyo3-runtime/LICENSE-MIT"
+  ]
+}

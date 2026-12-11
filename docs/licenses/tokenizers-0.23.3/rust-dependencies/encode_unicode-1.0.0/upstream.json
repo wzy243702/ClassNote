@@ -1,0 +1,15 @@
+{
+  "name": "encode_unicode",
+  "version": "1.0.0",
+  "license": "Apache-2.0 OR MIT",
+  "license_file": null,
+  "repository": "https://github.com/tormol/encode_unicode",
+  "authors": [
+    "Torbjørn Birch Moltu <t.b.moltu@lyse.net>"
+  ],
+  "sha256": "34aa73646ffb006b8f5147f3dc182bd4bcb190227ce861fc4a4844bf8e3cb2c0",
+  "notices": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+  ]
+}

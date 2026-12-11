@@ -1,0 +1,16 @@
+{
+  "name": "daachorse",
+  "version": "3.0.3",
+  "license": "MIT OR Apache-2.0",
+  "license_file": null,
+  "repository": "https://github.com/daac-tools/daachorse",
+  "authors": [
+    "Koichi Akabe <vbkaisetsu@gmail.com>",
+    "Shunsuke Kanda <shnsk.knd@gmail.com>"
+  ],
+  "sha256": "5614204febbc33cc07a2806aa6440b904ac012b68eecc37f4493ea4a76455a3d",
+  "notices": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+  ]
+}

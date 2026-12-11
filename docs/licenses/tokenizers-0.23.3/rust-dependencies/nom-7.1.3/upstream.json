@@ -1,0 +1,14 @@
+{
+  "name": "nom",
+  "version": "7.1.3",
+  "license": "MIT",
+  "license_file": null,
+  "repository": "https://github.com/Geal/nom",
+  "authors": [
+    "contact@geoffroycouprie.com"
+  ],
+  "sha256": "d273983c5a657a70a3e8f2a01329822f3b8c8172b73826411a55751e404a0a4a",
+  "notices": [
+    "LICENSE"
+  ]
+}

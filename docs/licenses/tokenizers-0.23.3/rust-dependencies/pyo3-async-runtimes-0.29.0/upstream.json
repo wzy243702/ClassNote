@@ -1,0 +1,15 @@
+{
+  "name": "pyo3-async-runtimes",
+  "version": "0.29.0",
+  "license": "Apache-2.0",
+  "license_file": null,
+  "repository": "https://github.com/PyO3/pyo3-async-runtimes",
+  "authors": [
+    "Andrew J Westlake <awestlake87@yahoo.com>",
+    "David Hewitt <mail@davidhewitt.dev>"
+  ],
+  "sha256": "b3ef68daa7316a3fac65e5e18b2203f010346de1c1c53456811a2624673ab046",
+  "notices": [
+    "LICENSE"
+  ]
+}

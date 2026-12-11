@@ -1,0 +1,14 @@
+{
+  "name": "darling_core",
+  "version": "0.20.11",
+  "license": "MIT",
+  "license_file": null,
+  "repository": "https://github.com/TedDriggs/darling",
+  "authors": [
+    "Ted Driggs <ted.driggs@outlook.com>"
+  ],
+  "sha256": "0d00b9596d185e565c2207a0b01f8bd1a135483d02d9b7b0a54b11da8d53412e",
+  "notices": [
+    "LICENSE"
+  ]
+}

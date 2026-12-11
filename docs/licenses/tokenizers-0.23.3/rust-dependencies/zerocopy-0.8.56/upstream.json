@@ -1,0 +1,14 @@
+{
+  "name": "zerocopy",
+  "version": "0.8.56",
+  "license": "BSD-2-Clause OR Apache-2.0 OR MIT",
+  "license_file": null,
+  "repository": "https://github.com/google/zerocopy",
+  "authors": null,
+  "sha256": "556764e583adb45a9f8d413c2a147fa7e8d821e48e12b14fd560b607998b75eb",
+  "notices": [
+    "LICENSE-APACHE",
+    "LICENSE-BSD",
+    "LICENSE-MIT"
+  ]
+}

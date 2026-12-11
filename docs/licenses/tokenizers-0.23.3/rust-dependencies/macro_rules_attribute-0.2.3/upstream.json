@@ -1,0 +1,16 @@
+{
+  "name": "macro_rules_attribute",
+  "version": "0.2.3",
+  "license": "Apache-2.0 OR MIT OR Zlib",
+  "license_file": null,
+  "repository": "https://github.com/danielhenrymantilla/macro_rules_attribute-rs",
+  "authors": [
+    "Daniel Henry-Mantilla <daniel.henry.mantilla@gmail.com>"
+  ],
+  "sha256": "b3ae8f6d608c795738406608304d30a2dfbdc8e58e44f7ba43236da5208ded3c",
+  "notices": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT",
+    "LICENSE-ZLIB"
+  ]
+}
