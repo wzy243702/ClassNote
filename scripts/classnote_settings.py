@@ -372,8 +372,8 @@ class SettingsDialog(tk.Toplevel):
         except Exception as exc:
             messagebox.showwarning('无法测试', str(exc), parent=self)
             return
-        path = filedialog.askopenfilename(parent=self, title='选择清晰的中文测试音频（最多测试前30秒）',
-                                          filetypes=[('音频', '*.aac *.m4a *.mp3 *.wav *.flac')])
+        path = filedialog.askopenfilename(parent=self, title='选择清晰的中文音频或 MP4 视频（最多测试前30秒）',
+                                          filetypes=[('音频和 MP4 视频', '*.aac *.m4a *.mp3 *.wav *.flac *.mp4')])
         if not path:
             return
         self.app.model = None

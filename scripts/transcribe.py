@@ -6,6 +6,7 @@ import logging
 import msvcrt
 import os
 import re
+import secrets
 import shutil
 import threading
 from pathlib import Path
@@ -31,8 +32,9 @@ os.environ['DO_NOT_TRACK'] = '1'
 import av
 import numpy as np
 from faster_whisper import WhisperModel
+from transcript_text import recognized_segment,simplified
 
-FORMATS = {'.aac', '.m4a', '.mp3', '.wav', '.flac'}
+FORMATS = {'.aac', '.m4a', '.mp3', '.wav', '.flac', '.mp4'}
 
 save_json = product.atomic_json
 
@@ -43,11 +45,19 @@ def stamp(seconds, srt=False):
     s, ms = divmod(ms, 1000)
     return f'{h:02d}:{m:02d}:{s:02d}' + (f',{ms:03d}' if srt else '')
 
-def file_hash(path):
+def file_hash(path,progress=None,stop_event=None):
     digest = hashlib.sha256()
+    total=path.stat().st_size if progress else 0
+    position=0;last_update=0
     with path.open('rb') as src:
         while block := src.read(8 * 1024 * 1024):
+            if stop_event is not None and stop_event.is_set():raise JobCancelled()
             digest.update(block)
+            position+=len(block)
+            now=time.perf_counter()
+            if progress and now-last_update>=.2:
+                progress(position,total);last_update=now
+    if progress:progress(position,total)
     return digest.hexdigest()
 
 def probe(path):
@@ -62,7 +72,7 @@ def probe(path):
                 'sample_rate': stream.codec_context.sample_rate,
                 'channels': stream.codec_context.channels}
 
-def chunks(path, seconds):
+def chunks(path, seconds,progress=None,stop_event=None):
     """Continuous resampling, bounded buffer, disjoint sample intervals, no input loss.
 
     Prefer a low-energy boundary in the last 20 seconds. If no silence exists,
@@ -73,6 +83,7 @@ def chunks(path, seconds):
     pending = []
     buffered = 0
     offset = 0
+    decoded=0;last_update=0
     def boundary(samples):
         window = 6400
         lower = max(size - 20 * rate, size // 2)
@@ -84,8 +95,13 @@ def chunks(path, seconds):
     with av.open(str(path), mode='r') as container:
         resampler = av.AudioResampler(format='s16', layout='mono', rate=rate)
         for frame in container.decode(audio=0):
+            if stop_event is not None and stop_event.is_set():raise JobCancelled()
             for converted in resampler.resample(frame):
                 samples = converted.to_ndarray().reshape(-1).astype(np.float32) / 32768.0
+                decoded+=len(samples)
+                now=time.perf_counter()
+                if progress and now-last_update>=.2:
+                    progress(decoded/rate);last_update=now
                 pending.append(samples)
                 buffered += len(samples)
                 while buffered >= size:
@@ -97,8 +113,10 @@ def chunks(path, seconds):
                     offset += cut
         for converted in resampler.resample(None):
             samples = converted.to_ndarray().reshape(-1).astype(np.float32) / 32768.0
+            decoded+=len(samples)
             pending.append(samples)
             buffered += len(samples)
+        if progress:progress(decoded/rate)
         if buffered:
             yield offset / rate, np.concatenate(pending)
 
@@ -211,36 +229,50 @@ def recover_rename():
         if entry['id']==data['id']: entry['name']=data['new']
     save_json(COURSES,courses); mapping.unlink()
 
-def copy_audio(source,course=None):
+def copy_audio(source,course=None,progress=None,stop_event=None):
+    def report(stage,fraction):
+        if stop_event is not None and stop_event.is_set():raise JobCancelled()
+        if progress:progress(stage,fraction)
+    def hashed(path,stage,start=0,end=1):
+        return file_hash(path,lambda done,total:report(stage,start+(end-start)*done/max(1,total)),stop_event)
     source=Path(source).resolve()
-    if not source.is_file() or source.suffix.lower() not in FORMATS: raise ValueError('不是支持的音频文件：'+str(source))
-    before=source.stat(); digest=file_hash(source)
+    if not source.is_file() or source.suffix.lower() not in FORMATS: raise ValueError('不是支持的音频或视频文件：'+str(source))
+    report('读取文件并计算摘要',0)
+    before=source.stat(); digest=hashed(source,'读取文件并计算摘要',0,.25)
     if course:
         known=completed_recordings(course)
         if digest in known:
             for entry in read_meta(known[digest])['files']:
                 if Path(entry['archived']).name!=entry['archived']: continue
                 existing=RAW/entry['archived']
-                if entry['sha256']==digest and existing.is_file() and file_hash(existing)==digest: return existing,digest
-    if source.parent == RAW: return source, digest
+                if entry['sha256']==digest and existing.is_file() and hashed(existing,'核对已有录音',.25,1)==digest: return existing,digest
+    if source.parent == RAW:
+        report('录音副本已就绪',1);return source,digest
     target=RAW/source.name
     if target.exists():
-        if file_hash(target)==digest: return target,digest
+        if hashed(target,'核对已有副本',.25,1)==digest: return target,digest
         target=RAW/(source.stem+'_副本_'+digest[:8]+source.suffix)
         if target.exists():
-            if file_hash(target)==digest: return target,digest
+            if hashed(target,'核对已有副本',.25,1)==digest: return target,digest
             raise FileExistsError('录音副本名称冲突，未覆盖：'+str(target))
     temporary=INDEX/(digest+'.copying')
     if temporary.exists():
-        if temporary.stat().st_size==before.st_size and file_hash(temporary)==digest:
+        if temporary.stat().st_size==before.st_size and hashed(temporary,'核对暂存副本',.25,1)==digest:
             temporary.rename(target);return target,digest
         temporary.unlink()  # Reserved internal copy scratch file, never an original recording.
     try:
         with source.open('rb') as src, temporary.open('xb') as dest:
-            shutil.copyfileobj(src,dest,8*1024*1024); dest.flush(); os.fsync(dest.fileno())
+            copied=0;last_update=0
+            while block:=src.read(8*1024*1024):
+                if stop_event is not None and stop_event.is_set():raise JobCancelled()
+                dest.write(block);copied+=len(block)
+                now=time.perf_counter()
+                if now-last_update>=.2:
+                    report('复制录音',.25+.5*copied/max(1,before.st_size));last_update=now
+            dest.flush(); os.fsync(dest.fileno())
         after=source.stat()
         if (before.st_size!=after.st_size or before.st_mtime_ns!=after.st_mtime_ns or
-            temporary.stat().st_size!=before.st_size or file_hash(temporary)!=digest):
+            temporary.stat().st_size!=before.st_size or hashed(temporary,'校验录音副本',.75,1)!=digest):
             raise ValueError('复制不完整或来源录音发生变化')
         temporary.rename(target)
         return target,digest
@@ -289,17 +321,31 @@ def retry(action, label):
             logging.warning('%s：第 %s/3 次失败：%s',label,attempt+1,exc)
             if attempt==2: raise
 
-def prepare(paths, ask=input,course=None):
+def inspect_recordings(paths,ask=input,course=None,notify=None,stop_event=None):
+    paths=list(paths);started=time.perf_counter()
     entries=[]
-    for source in paths:
+    for file_index,source in enumerate(paths,1):
+        def report(stage,fraction=None,position=None,total=None):
+            if stop_event is not None and stop_event.is_set():raise JobCancelled()
+            if notify:notify({'type':'read_progress','stage':stage,'file':Path(source).name,
+                'index':file_index,'count':len(paths),'fraction':fraction,
+                'position':position,'total':total,'elapsed':time.perf_counter()-started})
         try:
-            path,digest=copy_audio(source,course)
+            path,digest=copy_audio(source,course,progress=lambda stage,fraction:report(stage,.25*fraction),stop_event=stop_event)
         except Exception as exc:
-            logging.error('复制失败，不转写该文件：%s；%s',source,exc); continue
+            logging.error('复制失败，不转写该文件：%s；%s',source,exc)
+            report('复制失败，继续检查其余文件',1);continue
         info={}; error=None; schedule=[]
         try:
+            report('读取音轨信息',.25)
             info=retry(lambda:probe(path),'音轨读取 '+path.name)
-            def scan(): return [{'start':offset,'end':offset+len(a)/16000} for offset,a in chunks(path,CONFIG['chunk_seconds'])]
+            def decoded(position):
+                total=info.get('container_duration_seconds')
+                fraction=.25+.75*min(1,position/total) if total else None
+                report('解码检查音轨',fraction,position,total)
+            def scan():
+                return [{'start':offset,'end':offset+len(a)/16000}
+                        for offset,a in chunks(path,CONFIG['chunk_seconds'],progress=decoded,stop_event=stop_event)]
             schedule=retry(scan,'音频解码 '+path.name)
             if not schedule: raise ValueError('音轨为空')
             duration=schedule[-1]['end']
@@ -318,14 +364,23 @@ def prepare(paths, ask=input,course=None):
         entries.append({'path':str(path),'original_name':Path(source).name,'sha256':digest,'date':day,
             'clock':clock,'sequence':sequence,'date_source':origin,'duration':duration,
             'schedule':schedule,'decode_error':error})
+        report('文件检查完成',1,duration,duration)
     if not entries: raise ValueError('没有能够安全复制的录音')
+    return entries
+
+
+def prepare(paths,ask=input,course=None,notify=None,stop_event=None):
+    entries=inspect_recordings(paths,ask,course,notify,stop_event)
     dates={e['date'] for e in entries if e['date']}
     if len(dates)>1: raise ValueError('录音包含多个不同日期，请重新选择同一上课日期的录音')
-    if any(not e['date'] for e in entries):
-        value=ask('请输入本次上课日期 YYYY-MM-DD：').strip()
-        day=datetime.strptime(value,'%Y-%m-%d').strftime('%Y-%m-%d')
-        if dates and day not in dates: raise ValueError('填写日期与已识别日期不一致，请重新选择')
-    else: day=next(iter(dates))
+    if dates: day=next(iter(dates))
+    else:
+        value=ask('请输入本次上课日期 YYYY-MM-DD（可选，留空使用随机数字编号）：').strip()
+        day=datetime.strptime(value,'%Y-%m-%d').strftime('%Y-%m-%d') if value else None
+    return organize_recordings(entries,day,ask,course)
+
+
+def organize_recordings(entries,day,ask,course):
     if len(entries)>1:
         if all(e['clock'] is not None for e in entries) and len({e['clock'] for e in entries})==len(entries):
             entries.sort(key=lambda e:e['clock'])
@@ -342,7 +397,67 @@ def prepare(paths, ask=input,course=None):
     for entry in entries:
         if entry['sha256'] in seen: raise ValueError('同批录音中含相同音频，请只选择一次')
         seen.add(entry['sha256']);entry['date']=day
+    if day is None: day=random_number(course,entries)
     return entries,day
+
+
+def prepare_batch(paths,ask=input,course=None,notify=None,stop_event=None):
+    """Keep recognized dates; undated recordings may each use their own number."""
+    entries=inspect_recordings(paths,ask,course,notify,stop_event)
+    hashes=[e['sha256'] for e in entries]
+    if len(set(hashes))!=len(hashes):raise ValueError('同批录音中含相同音频，请只选择一次')
+    if any(not e['date'] for e in entries):
+        value=ask('部分录音未识别到上课日期。请输入 YYYY-MM-DD（可选，留空使用随机数字编号）：').strip()
+        manual=datetime.strptime(value,'%Y-%m-%d').strftime('%Y-%m-%d') if value else None
+        if manual:
+            for entry in entries:
+                if not entry['date']:entry['date']=manual
+    groups={}
+    for index,entry in enumerate(entries):
+        key=entry['date'] or ('undated',index)
+        groups.setdefault(key,[]).append(entry)
+    jobs=[];numbers=set()
+    for group in groups.values():
+        organized,label=organize_recordings(group,group[0]['date'],ask,course)
+        if label.isdecimal():
+            while label in numbers:label=random_number(course,organized)
+            numbers.add(label)
+        jobs.append({'entries':organized,'day':label})
+    return jobs
+
+
+def run_batch(course,jobs,get_model,notify=None,stop_event=None):
+    """Complete all date/number groups before the GUI opens the output folder."""
+    results=[];outputs=[];successful=[];failed=[];skipped=[];errors=[]
+    count=sum(len(job['entries']) for job in jobs)
+    total=sum(e['duration'] for job in jobs for e in job['entries'])
+    completed=0;offset=0;elapsed=0
+    for job in jobs:
+        if stop_event is not None and stop_event.is_set():raise JobCancelled()
+        def forward(event):
+            if event['type']=='progress':event={**event,'index':event['index']+offset,'count':count}
+            if notify:notify(event)
+        try:
+            result=run_job(course,job['day'],job['entries'],get_model,notify=forward,stop_event=stop_event)
+        except Exception as exc:
+            names=[e['original_name'] for e in job['entries']]
+            failed.extend(names);errors.append('、'.join(names)+'：'+str(exc))
+            results.append({'complete':False,'skipped':False})
+        else:
+            results.append(result);outputs.append(result['output'])
+            successful.extend(result.get('successful_recordings',[]))
+            failed.extend(result.get('failed_recordings',[]))
+            if result.get('skipped'):skipped.extend(e['original_name'] for e in job['entries'])
+        offset+=len(job['entries']);completed+=1
+        elapsed+=sum(e['duration'] for e in job['entries'])
+        if notify:notify({'type':'batch_job_done','completed':completed,'count':len(jobs),
+                          'position':elapsed,'total':total})
+    folder=course_folder(course)/'课堂转写'
+    return {'complete':all(r['complete'] for r in results),'skipped':all(r.get('skipped') for r in results),
+            'output':str(folder),'outputs':list(dict.fromkeys(outputs)),
+            'successful_recordings':successful,'failed_recordings':failed,'skipped_recordings':skipped,
+            'failed_chunks':sum(r.get('failed_chunks',0) for r in results),
+            'failed_files':len(failed),'errors':errors}
 
 def config_id():
     return hashlib.sha256(json.dumps(CONFIG,sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:16]
@@ -362,6 +477,35 @@ def completed_recordings(course):
         if meta and meta.get('complete') and meta.get('course_id')==course['id'] and meta.get('config_id')==config_id():
             for entry in meta['files']: found[entry['sha256']]=path
     return found
+
+def random_number(course,entries):
+    """Reuse a saved job's number so dateless retries keep their checkpoints."""
+    reserved=set()
+    hashes=[e['sha256'] for e in entries]
+    paths=list(CHECK.glob('*.json'))
+    if course: paths.extend(set(completed_recordings(course).values()))
+    for path in paths:
+        try:
+            state=read_meta(path) if path.suffix=='.md' else json.loads(path.read_text(encoding='utf-8'))
+        except (OSError,ValueError): continue
+        if not state: continue
+        number=state.get('naming_id','')
+        if not re.fullmatch(r'\d{10}',number): continue
+        reserved.add(number)
+        if (course and state.get('course_id')==course['id'] and state.get('config_id')==config_id()
+            and state.get('date') is None and [e['sha256'] for e in state['files']]==hashes):
+            return number
+    for _ in range(100):
+        number=str(secrets.randbelow(9000000000)+1000000000)
+        if number in reserved: continue
+        if course:
+            prefix=f"{course['name']}_{number}"
+            if any(p.name.startswith(prefix) for p in RAW.iterdir()): continue
+            folder=course_folder(course)/'课堂转写'
+            if folder.exists() and any(p.name.startswith(prefix) for p in folder.iterdir()): continue
+        return number
+    raise RuntimeError('未能生成可用的随机编号，请重试。')
+
 
 def job_key(course,day,entries):
     payload=[course['id'],day,config_id(),[e['sha256'] for e in entries]]
@@ -389,10 +533,13 @@ def check_targets(entries):
 def render_md(state,complete):
     files=state['files']
     metadata={'schema':1,'job':state['key'],'course_id':state['course_id'],'date':state['date'],
+              'naming_id':state.get('naming_id',state['date']),
               'config_id':state['config_id'],'complete':complete,
+              'text_format':2,
               'files':[{k:e[k] for k in ('sha256','original_name','archived','duration')} for e in files]}
     parts=['<!-- faster-whisper:'+json.dumps(metadata,ensure_ascii=False,separators=(',',':'))+' -->\n',
-           '# 课堂录音转写\n\n',f"- 课程名称：{state['course_name']}\n- 上课日期：{state['date']}\n",
+           '# 课堂录音转写\n\n',f"- 课程名称：{state['course_name']}\n- 上课日期：{state['date'] or '未填写'}\n",
+           (f"- 随机编号：{state['naming_id']}\n" if not state['date'] else ''),
            '- 原始录音文件名：'+'；'.join(e['original_name'] for e in files)+'\n',
            f"- 录音总时长：{stamp(sum(e['duration'] for e in files))}\n",
            f"- 识别模型及配置：{CONFIG['model_name']}；{CONFIG['device']} {CONFIG['compute_type']}；{CONFIG['cpu_threads']}线程；zh；beam={CONFIG['beam_size']}；VAD启用\n\n"]
@@ -411,11 +558,17 @@ def render_md(state,complete):
         group=[]
         def flush():
             if group:
-                parts.append(f"### {stamp(offset+group[0]['start'])}\n\n"+''.join(s['text'] for s in group)+'\n\n')
+                parts.append(f"### {stamp(offset+group[0]['start'])}\n\n"+''.join(simplified(s['text']) for s in group)+'\n\n')
                 group.clear()
         for event in events:
             if event.get('missing'):
                 flush();parts.append(f"### {stamp(offset+event['start'])} - {stamp(offset+event['end'])}\n\n{event['text']}\n\n")
+            elif event.get('needs_review'):
+                flush();parts.append(f"### {stamp(offset+event['start'])} - {stamp(offset+event['end'])}\n\n"
+                    +simplified(event['text'])+'【待核对】\n\n')
+            elif event['text']=='[待核对]':
+                flush();parts.append(f"### {stamp(offset+event['start'])} - {stamp(offset+event['end'])}\n\n"
+                    '【待核对：旧版未保存此段识别文字，需要重新识别对应音频。】\n\n')
             else:
                 if group and (event['end']-group[0]['start']>CONFIG['paragraph_seconds'] or event['start']-group[-1]['end']>3): flush()
                 group.append(event)
@@ -438,6 +591,38 @@ def publish(state,target,complete,checkpoint):
     temporary.rename(target)
     return target
 
+def recognize_audio(audio,offset,end,get_model,on_segment=None,vad_filter=True):
+    generator,_=get_model().transcribe(audio,language=CONFIG['language'],task='transcribe',beam_size=CONFIG['beam_size'],
+        vad_filter=vad_filter,vad_parameters=CONFIG['vad_parameters'],initial_prompt=CONFIG['initial_prompt'],
+        condition_on_previous_text=True,word_timestamps=False)
+    segments=[]
+    for segment in generator:
+        record=recognized_segment(segment,offset,end)
+        if record is None:continue
+        segments.append(record)
+        if on_segment:on_segment(record)
+    return segments
+
+
+def recover_legacy_segments(previous,audio,offset,get_model,stop_event=None):
+    """Re-recognize only words discarded by old checkpoints, retaining the rest."""
+    recovered=[]
+    for segment in previous['segments']:
+        if stop_event is not None and stop_event.is_set():raise JobCancelled()
+        if segment['text']!='[待核对]':
+            recovered.append(segment);continue
+        start=max(0,round((segment['start']-offset)*16000))
+        stop=min(len(audio),round((segment['end']-offset)*16000))
+        if stop<=start:
+            recovered.append(segment);continue
+        restored=recognize_audio(audio[start:stop],offset+start/16000,offset+stop/16000,get_model)
+        for record in restored:
+            record['needs_review']=True
+            record['review_reason']='此段为旧版缺失文字的补识别结果，已保留识别文字。'
+        recovered.extend(restored or [segment])
+    return {**previous,'segments':recovered}
+
+
 def run_job(course,day,entries,get_model,notify=None,stop_event=None):
     def report(kind,**data):
         if notify: notify({'type':kind,**data})
@@ -457,7 +642,8 @@ def run_job(course,day,entries,get_model,notify=None,stop_event=None):
         raise FileExistsError('同名 MD 已存在，禁止覆盖：'+str(target))
     rename_plan(course,day,entries)
     if not state:
-        state={'key':key,'course_id':course['id'],'course_name':course['name'],'date':day,'config_id':config_id(),
+        state={'key':key,'course_id':course['id'],'course_name':course['name'],
+               'date':None if day.isdecimal() else day,'naming_id':day,'config_id':config_id(),
                'files':[{**e,'done':{}} for e in entries],'partial_outputs':[]}
     else:
         state['course_name']=course['name']
@@ -498,22 +684,21 @@ def run_job(course,day,entries,get_model,notify=None,stop_event=None):
                         raise ValueError('解码边界变化，请保留录音并检查')
                     previous=entry['done'].get(str(index))
                     if previous and previous['status']=='success':
+                        if any(s['text']=='[待核对]' for s in previous['segments']):
+                            report('phase',stage='补识别旧版未保存的文字',file=entry['original_name'])
+                            repaired=retry(lambda:recover_legacy_segments(previous,audio,offset,get_model,stop_event),
+                                           '补识别旧版缺失文字 '+path.name)
+                            updated=json.loads(json.dumps(state,ensure_ascii=False))
+                            updated['files'][file_index]['done'][str(index)]=repaired
+                            save_json(checkpoint,updated);state=updated;entry=state['files'][file_index]
                         report('checkpoint_reused',file=entry['original_name'],chunk=index+1)
                         logging.info('恢复检查点：文件 %s 第 %s 段，不重复识别',file_index+1,index+1);continue
                     progress.chunk_index=f"{index+1}/{len(entry['schedule'])}";progress.position=offset
                     def infer():
-                        generator,_=get_model().transcribe(audio,language=CONFIG['language'],task='transcribe',beam_size=CONFIG['beam_size'],
-                            vad_filter=True,vad_parameters=CONFIG['vad_parameters'],initial_prompt=CONFIG['initial_prompt'],
-                            condition_on_previous_text=True,word_timestamps=False)
-                        segments=[]
-                        for segment in generator:
-                            a,b=max(offset,offset+segment.start),min(end,offset+segment.end)
-                            if b<=a or not segment.text.strip(): continue
-                            unclear=getattr(segment,'avg_logprob',0)<-1.0
-                            segments.append({'start':round(a,3),'end':round(b,3),'text':'[待核对]' if unclear else segment.text.strip()})
-                            progress.position=b
+                        def shown(record):
+                            progress.position=record['end']
                             progress.emit()
-                        return segments
+                        return recognize_audio(audio,offset,end,get_model,on_segment=shown)
                     try:
                         segments=retry(infer,f'{path.name} 第{index+1}段')
                         result={'status':'success','start':offset,'end':end,'segments':segments}

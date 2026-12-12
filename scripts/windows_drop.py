@@ -180,7 +180,7 @@ def import_items(entries,backend,notify,stop):
             try:
                 name=entry['name']
                 if Path(name).name!=name or Path(name).suffix.lower() not in backend.FORMATS:
-                    raise ValueError('请拖入 AAC、M4A、MP3、WAV 或 FLAC 录音文件。')
+                    raise ValueError('请拖入 AAC、M4A、MP3、WAV、FLAC 录音或 MP4 视频文件。')
                 if staging is None:
                     staging=backend.LOG/('手机导入_'+uuid.uuid4().hex);staging.mkdir()
                 directory=staging/str(index);directory.mkdir();target=directory/name

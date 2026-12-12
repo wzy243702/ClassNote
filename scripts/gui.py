@@ -9,6 +9,7 @@ from pathlib import Path
 import queue
 import sys
 import threading
+import time
 import traceback
 from datetime import date, datetime
 import classnote_runtime as product
@@ -104,7 +105,7 @@ class App:
         self.settings=product.load_settings();self.model_checked=False;self.settings_open=False
         self.events=queue.Queue();self.worker=None;self.busy=False;self.closed=False
         self.stop=threading.Event();self.close_requested=False;self.model=None
-        self.paths=[];self.info={};self.entries=[];self.active_course=None;self.manual_day=False
+        self.paths=[];self.info={};self.entries=[];self.active_course=None;self.manual_day=False;self.random_id='';self.skip_date=False
         self.failed_names=set();self.saved=0;self.reused=0;self.copy_failures=[]
         self.handler=QueueLog(self.events);logging.getLogger().addHandler(self.handler);logging.getLogger().setLevel(logging.INFO)
         self.root.title('课记 · ClassNote '+product.VERSION)
@@ -182,9 +183,10 @@ class App:
         scroll=ttk.Scrollbar(listing,orient='vertical',command=self.tree.yview);scroll.pack(side='right',fill='y');self.tree.configure(yscrollcommand=scroll.set)
         confirm=ttk.LabelFrame(self.main,text=' 03 转写任务确认 ',padding=12);confirm.pack(fill='x',pady=12)
         facts=ttk.Frame(confirm);facts.pack(fill='x')
-        ttk.Label(facts,text='上课日期').pack(side='left')
+        ttk.Label(facts,text='上课日期（可选）').pack(side='left')
         self.day_entry=ttk.Entry(facts,textvariable=self.day_var,width=14,state='readonly');self.day_entry.pack(side='left',padx=8)
         self.date_button=ttk.Button(facts,text='选择日期…',command=self.pick_date);self.date_button.pack(side='left');self.manage.append(self.date_button)
+        self.skip_date_button=ttk.Button(facts,text='跳过日期',command=self.omit_date);self.skip_date_button.pack(side='left',padx=(8,0));self.manage.append(self.skip_date_button)
         ttk.Label(facts,textvariable=self.summary_var).pack(side='right')
         self.path_label=ttk.Label(confirm,textvariable=self.output_var,foreground='#607083',wraplength=1200);self.path_label.pack(fill='x',pady=8)
         self.start_button=ttk.Button(confirm,text='▶  开始转写',style='Primary.TButton',command=self.review);self.start_button.pack(fill='x')
@@ -237,8 +239,8 @@ class App:
         canvas=self.drop_zone;width=canvas.winfo_width();height=canvas.winfo_height();canvas.delete('all')
         canvas.create_rectangle(2,2,width-3,height-3,outline='#4d9bec',dash=(4,3),width=1)
         canvas.create_text(width/2,height*.23,text='⇧',fill='#3385d8',font=('Segoe UI Symbol',24))
-        canvas.create_text(width/2,height*.50,text='拖拽录音文件到这里',fill='#202b38',font=('Microsoft YaHei UI',11,'bold'))
-        canvas.create_text(width/2,height*.72,text='支持 AAC、M4A、MP3、WAV、FLAC',fill='#758090',font=('Microsoft YaHei UI',9))
+        canvas.create_text(width/2,height*.50,text='拖拽录音或 MP4 视频到这里',fill='#202b38',font=('Microsoft YaHei UI',11,'bold'))
+        canvas.create_text(width/2,height*.72,text='支持 AAC、M4A、MP3、WAV、FLAC、MP4',fill='#758090',font=('Microsoft YaHei UI',9))
         canvas.create_text(width/2,height*.91,text='手机 USB 录音先复制到资料目录，手机原文件保留',fill='#607b99',font=('Microsoft YaHei UI',9))
 
     def selected_course(self):
@@ -273,53 +275,73 @@ class App:
     def pick_date(self,initial=None):
         dialog=DatePicker(self.root,self.day_var.get() if initial is None else initial)
         self.root.wait_window(dialog)
-        if dialog.result:self.day_var.set(dialog.result);self.manual_day=True;self.preview()
+        if dialog.result:self.day_var.set(dialog.result);self.manual_day=True;self.skip_date=False;self.random_id='';self.preview()
         return dialog.result
 
+    def omit_date(self):
+        self.skip_date=True;self.manual_day=False;self.day_var.set('');self.random_id='';self.preview()
+        self.stage_var.set('已跳过手填日期：已识别日期仍保留，其余录音使用随机编号')
+
     def choose_files(self):
-        paths=filedialog.askopenfilenames(parent=self.root,title='选择一个或多个课堂录音',initialdir=str(backend.RAW),
-            filetypes=[('录音文件','*.aac *.m4a *.mp3 *.wav *.flac'),('所有文件','*.*')])
+        paths=filedialog.askopenfilenames(parent=self.root,title='选择一个或多个课堂录音或 MP4 视频',initialdir=str(backend.RAW),
+            filetypes=[('音频和 MP4 视频','*.aac *.m4a *.mp3 *.wav *.flac *.mp4'),('所有文件','*.*')])
         if paths:self.load_files(paths)
 
     def scan_raw(self):self.load_files(sorted(p for p in backend.RAW.iterdir() if p.is_file() and p.suffix.lower() in backend.FORMATS))
 
     def load_files(self,paths):
         if self.busy:return
+        self.random_id=''
         for item in paths:
             path=Path(item).resolve()
             if path not in self.paths:self.paths.append(path)
         self.render_files()
         captured=list(self.paths)
         def inspect():
-            data={}
-            for path in captured:
+            data={};started=time.perf_counter()
+            for index,path in enumerate(captured,1):
+                if self.stop.is_set():raise backend.JobCancelled()
+                self.events.put(('backend',{'type':'read_progress','stage':'读取音轨信息','file':path.name,
+                    'index':index,'count':len(captured),'fraction':0,'elapsed':time.perf_counter()-started}))
                 try:
                     if path.suffix.lower() not in backend.FORMATS:raise ValueError('格式不支持')
                     info=backend.probe(path);day=backend.recording_date(path,info['metadata'])[0]
                     data[str(path)]={'date':day,'duration':info['container_duration_seconds'],'status':'可读取'}
                 except Exception as exc:data[str(path)]={'date':None,'duration':None,'status':'不可读取','error':str(exc)}
+                self.events.put(('backend',{'type':'read_progress','stage':'文件信息读取完成','file':path.name,
+                    'index':index,'count':len(captured),'fraction':1,'elapsed':time.perf_counter()-started}))
             return data
         self.spawn('inspect',inspect)
 
     def remove_files(self):
         selected={int(iid) for iid in self.tree.selection()}
-        self.paths=[p for i,p in enumerate(self.paths) if i not in selected];self.render_files();self.preview()
+        self.paths=[p for i,p in enumerate(self.paths) if i not in selected];self.random_id=''
+        self.update_date();self.render_files();self.preview()
 
     def clear_files(self):
-        self.paths=[];self.info={};self.manual_day=False;self.day_var.set('');self.render_files();self.preview()
+        self.paths=[];self.info={};self.manual_day=False;self.random_id='';self.skip_date=False;self.day_var.set('');self.render_files();self.preview()
+
+    def update_date(self):
+        if self.skip_date:self.day_var.set('');return
+        if self.manual_day:return
+        dates={self.info.get(str(p),{}).get('date') for p in self.paths}-{None,''}
+        self.day_var.set(next(iter(dates)) if len(dates)==1 else '')
 
     def render_files(self):
         self.tree.delete(*self.tree.get_children())
         for i,path in enumerate(self.paths):
             data=self.info.get(str(path),{})
-            self.tree.insert('', 'end',iid=str(i),values=(i+1,path.name,data.get('date') or '需确认',
+            self.tree.insert('', 'end',iid=str(i),values=(i+1,path.name,data.get('date') or '未识别',
                 ('约 '+backend.stamp(data['duration'])) if data.get('duration') else '—',data.get('status','检查中')))
 
     def preview(self):
         course=self.selected_course() if hasattr(self,'courses') else None
         duration=sum((self.info.get(str(p),{}).get('duration') or 0) for p in self.paths)
         self.summary_var.set(f'{len(self.paths)} 个文件  ·  约 {backend.stamp(duration)}')
-        self.output_var.set(str(backend.course_folder(course)/'课堂转写'/f"{course['name']}_{self.day_var.get() or '上课日期'}.md") if course else '请选择课程；课程资料保存在所选资料位置的课程文件夹。')
+        label=self.day_var.get() or self.random_id or '日期或随机编号'
+        if course and len(self.paths)>1:
+            self.output_var.set(str(backend.course_folder(course)/'课堂转写')+'（按日期分组；未填写日期的使用随机编号）')
+        else:self.output_var.set(str(backend.course_folder(course)/'课堂转写'/f"{course['name']}_{label}.md") if course else '请选择课程；课程资料保存在所选资料位置的课程文件夹。')
 
     def set_busy(self,value):
         self.busy=value
@@ -329,6 +351,8 @@ class App:
     def spawn(self,mode,action):
         if self.busy:return
         self.stop.clear();self.set_busy(True)
+        self.percent.set(0);self.progress.configure(mode='indeterminate');self.progress.start(35)
+        self.current_var.set('正在准备，请稍候…');self.position_var.set('已耗时 00:00:00')
         self.stage_var.set({'inspect':'检查文件可读取性','prepare':'核对复制、日期、时长和顺序','run':'准备本地转写','import':'从手机复制录音'}[mode])
         def work():
             ctypes.windll.kernel32.SetThreadExecutionState(0x80000001)
@@ -339,7 +363,8 @@ class App:
             self.events.put(payload)
         self.worker=threading.Thread(target=work,name='classroom-worker',daemon=False);self.worker.start()
 
-    def ask_worker(self,prompt,date_hint=''):
+    def ask_worker(self,prompt,date_hint='',skip_date=False):
+        if '上课日期' in prompt and skip_date:return ''
         if '上课日期' in prompt and date_hint:return date_hint
         request={'prompt':prompt,'answer':None,'ready':threading.Event()}
         self.events.put(('question',request))
@@ -354,29 +379,40 @@ class App:
         course=self.selected_course()
         if not course:messagebox.showinfo('选择课程','请先选择或新增一门课程。',parent=self.root);return
         if not self.paths:messagebox.showinfo('添加录音','请添加一个或多个课堂录音。',parent=self.root);return
-        captured=list(self.paths);date_hint=self.day_var.get();self.active_course=course
+        captured=list(self.paths);date_hint=self.day_var.get() if self.manual_day else '';skip_date=self.skip_date;self.active_course=course
         def prepare():
-            entries,day=backend.prepare(captured,ask=lambda prompt:self.ask_worker(prompt,date_hint),course=course)
+            jobs=backend.prepare_batch(captured,ask=lambda prompt:self.ask_worker(prompt,date_hint,skip_date),course=course,
+                notify=lambda payload:self.events.put(('backend',payload)),stop_event=self.stop)
             if self.stop.is_set():raise backend.JobCancelled()
-            return entries,day
+            return jobs
         self.spawn('prepare',prepare)
 
     def confirm(self,entries,day):
+        self.confirm_batch([{'entries':entries,'day':day}])
+
+    def confirm_batch(self,jobs):
+        entries=[entry for job in jobs for entry in job['entries']]
+        day=jobs[0]['day'] if len(jobs)==1 else ''
         missing=Counter(p.name for p in self.paths)-Counter(e['original_name'] for e in entries)
         self.copy_failures=list(missing.elements())
         if self.copy_failures:
             messagebox.showwarning('部分文件未进入任务','以下文件复制失败，未启动它们的转写：\n'+'\n'.join(self.copy_failures),parent=self.root)
-        self.entries=entries;self.day_var.set(day)
-        self.summary_var.set(f"{len(entries)} 个文件  ·  总长 {backend.stamp(sum(e['duration'] for e in entries))}")
+        self.entries=entries;self.random_id=day if day.isdecimal() else ''
+        self.day_var.set('' if self.random_id else day)
+        self.summary_var.set(f"{len(entries)} 个文件  ·  {len(jobs)} 份转写  ·  总长 {backend.stamp(sum(e['duration'] for e in entries))}")
         self.tree.delete(*self.tree.get_children())
         for i,entry in enumerate(entries):
-            self.tree.insert('','end',iid=str(i),values=(i+1,entry['original_name'],day,backend.stamp(entry['duration']),
+            self.tree.insert('','end',iid=str(i),values=(i+1,entry['original_name'],entry.get('date') or '未填写',backend.stamp(entry['duration']),
                 '将标注缺失' if entry.get('decode_error') else '校验完成'))
-        target=backend.course_folder(self.active_course)/'课堂转写'/f"{self.active_course['name']}_{day}.md"
+        folder=backend.course_folder(self.active_course)/'课堂转写'
+        target=folder/f"{self.active_course['name']}_{day}.md" if len(jobs)==1 else folder
         self.output_var.set(str(target));self.stage_var.set('等待转写前确认')
         listing='\n'.join(f"{i}. {entry['original_name']}  [{backend.stamp(entry['duration'])}]" for i,entry in enumerate(entries,1))
-        question=f"课程：{self.active_course['name']}\n上课日期：{day}\n录音数量：{len(entries)}\n总时长：{backend.stamp(sum(e['duration'] for e in entries))}\n\n处理顺序：\n{listing}\n\n最终 Markdown：\n{target}\n\n确认开始本地转写？"
-        if messagebox.askyesno('转写前确认',question,parent=self.root):self.start_job(entries,day)
+        date_text=(f'未填写\n随机编号：{day}' if self.random_id else day) if len(jobs)==1 else '按文件已识别日期分组；未填写的使用随机编号'
+        question=f"课程：{self.active_course['name']}\n上课日期：{date_text}\n录音数量：{len(entries)}\n转写份数：{len(jobs)}\n总时长：{backend.stamp(sum(e['duration'] for e in entries))}\n\n处理顺序：\n{listing}\n\n输出位置：\n{target}\n\n整批结束后统一打开文件夹。确认开始本地转写？"
+        if messagebox.askyesno('转写前确认',question,parent=self.root):
+            if len(jobs)==1:self.start_job(entries,day)
+            else:self.start_jobs(jobs)
         else:self.render_files();self.stage_var.set('已返回，可调整所选文件')
 
     def get_model(self):
@@ -406,12 +442,37 @@ class App:
                 notify=lambda payload:self.events.put(('backend',payload)),stop_event=self.stop)
         self.spawn('run',execute)
 
+    def start_jobs(self,jobs):
+        course=self.active_course;self.entries=[e for job in jobs for e in job['entries']]
+        self.failed_names=set();self.saved=0;self.reused=0;self.percent.set(0);self.update_counts()
+        def execute():
+            if backend.CONFIG['device']=='cuda':self.get_model()
+            return backend.run_batch(course,jobs,self.get_model,
+                notify=lambda payload:self.events.put(('backend',payload)),stop_event=self.stop)
+        self.spawn('run',execute)
+
     def update_counts(self):
         self.count_var.set(f'已保存分段 {self.saved}  ·  失败录音 {len(self.failed_names)}  ·  复用检查点 {self.reused}')
 
     def backend_event(self,event):
         kind=event['type']
-        if kind=='progress':
+        if kind=='read_progress':
+            fraction=event.get('fraction')
+            if fraction is None:
+                if str(self.progress.cget('mode'))!='indeterminate':
+                    self.progress.configure(mode='indeterminate');self.progress.start(35)
+                percent='时长未知，正在读取'
+            else:
+                self.progress.stop();self.progress.configure(mode='determinate')
+                value=100*(event['index']-1+max(0,min(1,fraction)))/event['count']
+                self.percent.set(value);percent=f'读取检查 {value:.1f}%'
+            self.current_var.set(f"{event['index']}/{event['count']}  {event['file']}")
+            position=event.get('position');total=event.get('total')
+            detail=f"  ·  音轨 {backend.stamp(position)} / {backend.stamp(total) if total else '未知'}" if position is not None else ''
+            self.position_var.set(f"{percent}{detail}  ·  已耗时 {backend.stamp(event.get('elapsed',0))}")
+            if not self.close_requested:self.stage_var.set(event['stage'])
+        elif kind=='progress':
+            self.progress.stop();self.progress.configure(mode='determinate')
             index=event['index'];position=event['position']
             total=sum(e['duration'] for e in self.entries)
             before=sum(e['duration'] for e in self.entries[:index-1])
@@ -428,6 +489,9 @@ class App:
             if event['status']=='failed':self.failed_names.add(event['file'])
             self.update_counts()
         elif kind=='checkpoint_reused':self.reused+=1;self.update_counts()
+        elif kind=='batch_job_done':
+            self.percent.set(100*event['position']/event['total'] if event['total'] else 0)
+            if not self.close_requested:self.stage_var.set(f"批量处理：{event['completed']}/{event['count']} 份已结束")
         elif kind in ('file_failed','chunk_failed'):self.failed_names.add(event['file']);self.update_counts()
         elif kind=='skipped':self.stage_var.set('相同录音与配置已完成，跳过重复识别')
 
@@ -456,10 +520,13 @@ class App:
                 if level>=logging.WARNING and not self.close_requested:self.stage_var.set(message[:130])
             elif kind=='question':
                 if self.close_requested:data['answer']=None
-                elif '上课日期' in data['prompt']:data['answer']=self.pick_date()
+                elif '上课日期' in data['prompt']:
+                    manual=messagebox.askyesno('日期未识别','未能识别上课日期，是否手动填写？\n\n选择“否”将使用随机数字编号命名，继续转写。',parent=self.root)
+                    data['answer']=(self.pick_date() or '') if manual else ''
                 else:data['answer']=ask_text(self.root,'补充录音信息',data['prompt'])
                 data['ready'].set()
             elif kind=='done':
+                self.progress.stop();self.progress.configure(mode='determinate');self.percent.set(100)
                 self.set_busy(False)
                 if self.close_requested:self.shutdown();return
                 if data['mode']=='import':
@@ -469,16 +536,16 @@ class App:
                     if result['paths']:self.load_files(result['paths'])
                     else:self.stage_var.set('未加入录音，请检查手机连接后重新拖入')
                 elif data['mode']=='inspect':
-                    self.info=data['result'];dates={v['date'] for v in self.info.values() if v.get('date')}
-                    if len(dates)==1 and all(v.get('date') for v in self.info.values()):self.day_var.set(next(iter(dates)));self.manual_day=False
-                    elif not self.manual_day:self.day_var.set('')
+                    self.info=data['result'];self.update_date()
                     self.render_files();self.preview();self.stage_var.set('文件已检查，点击“开始转写”核对并继续')
-                elif data['mode']=='prepare':self.confirm(*data['result'])
+                elif data['mode']=='prepare':self.confirm_batch(data['result'])
                 else:self.show_result(data['result'])
             elif kind=='stopped':
+                self.progress.stop();self.progress.configure(mode='determinate')
                 self.set_busy(False);self.stage_var.set('已安全停止；下次选择相同录音即可从检查点恢复')
                 if self.close_requested:self.shutdown();return
             elif kind=='error':
+                self.progress.stop();self.progress.configure(mode='determinate')
                 self.set_busy(False);exc=data['exception']
                 self.stage_var.set('任务未完成，原始录音与已有 Markdown 保留')
                 if isinstance(exc,(ValueError,FileExistsError)):
@@ -494,11 +561,12 @@ class App:
         self.result_title.configure(text=title)
         succeeded=result.get('successful_recordings',[])
         failed=[*result.get('failed_recordings',[]),*self.copy_failures]
-        skipped=[e['original_name'] for e in self.entries] if result.get('skipped') else []
+        skipped=result.get('skipped_recordings',[e['original_name'] for e in self.entries] if result.get('skipped') else [])
         text=f"课程：{self.active_course['name']}\n\n成功录音（{len(succeeded)}）：\n"+'\n'.join(succeeded or ['—'])
         text+=f"\n\n失败 / 缺失录音（{len(failed)}）：\n"+'\n'.join(failed or ['—'])
         text+=f"\n\n跳过录音（{len(skipped)}）：\n"+'\n'.join(skipped or ['—'])
-        text+='\n\n最终 Markdown：\n'+result['output']
+        text+='\n\n最终 Markdown：\n'+'\n'.join(result.get('outputs') or [result['output']])
+        if result.get('errors'):text+='\n\n未完成原因：\n'+'\n'.join(result['errors'])
         text+='\n\n'+('临时检查点与任务日志已清理。' if result['complete'] else '缺失位置已在 Markdown 中标记；失败记录与检查点保留，重新处理可恢复。')
         self.result_text.configure(state='normal');self.result_text.delete('1.0','end');self.result_text.insert('1.0',text);self.result_text.configure(state='disabled')
         self.open_output()
